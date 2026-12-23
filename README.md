@@ -30,6 +30,13 @@ Times are India time. Every number is in the logs named.
 | 21:16 | Night run, tag page: thrown away. One Tirion session died with a provider error ("Claude Code stopped before it answered") and the other try saved only 3%. | same log |
 | 21:26 | Night run, article list: 2,657,743 reads down to 1,397,258, all 300 answers the same. Pull request #2 is open and waiting for SonarQube. | same log, [pull request 2](https://github.com/AK-deploy/rush-hour/pull/2) |
 | 21:39 | Night run, your feed: 499,422 reads down to 63,097, all 300 answers the same. Pull request #3 is open and waiting for SonarQube. | same log, [pull request 3](https://github.com/AK-deploy/rush-hour/pull/3) |
+| 21:52 | Night run, author's articles: thrown away. Reads went from 426,190 to 381,256, only 11% less. | same log |
+| 22:00 | Night run, comments: the first try (451,393 reads to 241,606) was sent back; the second reached 68,055 with all 300 answers the same. Pull request #4. | same log, [pull request 4](https://github.com/AK-deploy/rush-hour/pull/4) |
+| 22:11 | Night run, liked articles: 59,479 reads down to 29,933, all 300 answers the same. Pull request #5. | same log, [pull request 5](https://github.com/AK-deploy/rush-hour/pull/5) |
+| 22:23 | Night run, article: 121,749 reads down to 68,381 and records sent back from 210,381 to 42,173, all 300 answers the same. Pull request #6. | same log, [pull request 6](https://github.com/AK-deploy/rush-hour/pull/6) |
+| 22:43 | Hour 2, tag page again: the first try (2,176,764 reads to 2,104,193) was sent back; the second reached 1,060,897 with all 300 answers the same. Pull request #7. | same log, [pull request 7](https://github.com/AK-deploy/rush-hour/pull/7) |
+| 22:57 | Hour 2, author's articles again: the first try (320,827 reads to 287,250) was sent back; the second reached 1,731 with all 300 answers the same. Pull request #8. | same log, [pull request 8](https://github.com/AK-deploy/rush-hour/pull/8) |
+| 23:06 | Hour 3: the Finder agent reports nothing left worth fixing, and the crew rests until the next hour. | same log |
 
 What came after that is on the [morning report](https://ak-deploy.github.io/rush-hour/), which the crew
 updates by itself after every page.
