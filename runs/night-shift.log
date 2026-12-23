@@ -1,0 +1,12 @@
+2026-12-23 20:47:46  start     The night starts (pid 63001), running for 0.6 hours
+2026-12-23 20:47:46  hour      Hour 1 begins (seed 1)
+2026-12-23 20:49:39  replay    Hour 1: 300 requests, 6,411,585 reads, 2,561,470 records
+2026-12-23 20:49:54  find      Tag page: 48,545 reads a visit. It has the highest cost per visit, making it the most critical performance bottleneck.
+2026-12-23 20:51:04  fix       Tag page: try 1 (first): Tirion finished in 67s
+2026-12-23 20:52:42  check     Tag page: 2,184,543 reads -> 2,110,531, all 300 answers the same
+2026-12-23 20:53:55  fix       Tag page: try 2 (retry): Tirion finished in 70s
+2026-12-23 20:55:19  check     Tag page: 2,184,543 reads -> 1,079,812, all 300 answers the same
+2026-12-23 20:55:25  propose   Tag page: pull request #1
+2026-12-23 20:57:27  gate      Tag page: SonarQube says no-answer
+2026-12-23 20:57:28  decide    Tag page: waiting for you, SonarQube gave no answer in 2 minutes, so the pull request stays open.
+2026-12-23 20:57:28  report    Tag page: report written
