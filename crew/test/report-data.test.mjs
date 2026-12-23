@@ -34,11 +34,21 @@ const NIGHT = [
   event('2026-12-23T21:40:00Z', 'start', { data: { resumed: true } }),
   event('2026-12-23T21:50:00Z', 'decide', {
     page: 'Tags',
-    data: { outcome: 'thrown-away', reason: 'answers changed', readsBefore: 20, readsAfter: 20, pr: null, prUrl: null },
+    data: { outcome: 'thrown-away', reason: 'answers changed', readsBefore: 20, readsAfter: 20, recordsBefore: 5, recordsAfter: 6, pr: null, prUrl: null },
   }),
   event('2026-12-23T22:00:00Z', 'decide', {
     page: 'Comments',
-    data: { outcome: 'needs-you', what: 'SonarQube did not answer', prUrl: 'https://example.test/pull/9' },
+    data: {
+      outcome: 'needs-you',
+      what: 'SonarQube did not answer',
+      pr: 9,
+      prUrl: 'https://example.test/pull/9',
+      readsBefore: 300,
+      readsAfter: 30,
+      recordsBefore: 40,
+      recordsAfter: 35,
+      sameAnswers: true,
+    },
   }),
   event('2026-12-23T22:05:00Z', 'hour', { hour: 2, data: { seed: 2 } }),
   event('2026-12-23T22:06:00Z', 'replay', { hour: 2, data: { minutes: minutes(2), totals: { reads: 120, records: 60 } } }),
@@ -95,11 +105,49 @@ test('buildReport sorts the decisions into fixes, thrown away and needs you', as
     },
   ]);
   assert.deepEqual(data.thrownAway, [
-    { page: 'Tags', reason: 'answers changed', readsBefore: 20, readsAfter: 20, pr: null, prUrl: null, at: '2026-12-23T21:50:00Z' },
+    {
+      page: 'Tags',
+      reason: 'answers changed',
+      readsBefore: 20,
+      readsAfter: 20,
+      recordsBefore: 5,
+      recordsAfter: 6,
+      pr: null,
+      prUrl: null,
+      at: '2026-12-23T21:50:00Z',
+    },
   ]);
   assert.deepEqual(data.needsYou, [
-    { page: 'Comments', what: 'SonarQube did not answer', prUrl: 'https://example.test/pull/9', at: '2026-12-23T22:00:00Z' },
+    {
+      page: 'Comments',
+      what: 'SonarQube did not answer',
+      pr: 9,
+      prUrl: 'https://example.test/pull/9',
+      readsBefore: 300,
+      readsAfter: 30,
+      recordsBefore: 40,
+      recordsAfter: 35,
+      sameAnswers: true,
+      at: '2026-12-23T22:00:00Z',
+    },
   ]);
+});
+
+test('a waiting item without numbers in its event carries nulls for them', async () => {
+  const bare = event('2026-12-23T21:00:00Z', 'decide', { page: 'A', data: { outcome: 'needs-you', what: 'w' } });
+  const data = await buildReport([bare], { now: fixedNow, summarize: async () => 'x' });
+  assert.deepEqual(data.needsYou[0], {
+    page: 'A',
+    what: 'w',
+    pr: null,
+    prUrl: null,
+    readsBefore: null,
+    readsAfter: null,
+    recordsBefore: null,
+    recordsAfter: null,
+    sameAnswers: null,
+    at: '2026-12-23T21:00:00Z',
+  });
 });
 
 test('a waiting item leaves needsYou once a later decision about the same pull request settles it', async () => {

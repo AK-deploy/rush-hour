@@ -364,9 +364,8 @@ h2 {
 
 .act:hover { border-color: var(--ink); }
 
-.needs .row { grid-template-columns: minmax(0, 1fr) auto; }
+.row.plain { grid-template-columns: minmax(0, 1fr) auto; }
 .needs .act { border-color: var(--wait); background: var(--wait-soft); }
-.gone .row { grid-template-columns: minmax(0, 1fr) auto; }
 .gone .why { color: var(--ink-2); }
 
 .empty {
@@ -431,7 +430,7 @@ details.log summary {
   .lane svg { height: 104px; }
   .car { display: none; }
   .row { grid-template-columns: 1fr; gap: 14px; padding: 18px 0; }
-  .needs .row, .gone .row { grid-template-columns: 1fr; }
+  .row.plain { grid-template-columns: 1fr; }
   .act { justify-self: start; }
   .log li { grid-template-columns: 64px 1fr; }
   .log li b { display: none; }
@@ -605,13 +604,19 @@ function fixRow(fix) {
     link(fix.prUrl, `Pull request ${fix.pr}`));
 }
 
-const goneRow = (item) => el('li', { class: 'row' },
+const goneRow = (item) => el('li', { class: 'row plain' },
   el('div', {}, el('h3', {}, item.page), el('p', { class: 'what why' }, item.reason)),
   link(item.prUrl, item.pr ? `Closed pull request ${item.pr}` : 'See the try'));
 
-const needsRow = (item) => el('li', { class: 'row' },
-  el('div', {}, el('h3', {}, item.page), el('p', { class: 'what' }, item.what)),
-  link(item.prUrl, 'Open pull request'));
+// A waiting fix shows what it would gain, so the reader can decide without opening anything.
+function needsRow(item) {
+  const measured = Number.isFinite(item.readsBefore) && Number.isFinite(item.readsAfter);
+  const proof = measured && item.sameAnswers ? el('ul', { class: 'proof' }, el('li', {}, 'Every answer the same')) : null;
+  return el('li', { class: measured ? 'row' : 'row plain' },
+    el('div', {}, el('h3', {}, item.page), el('p', { class: 'what' }, item.what), proof),
+    measured ? meter(item) : null,
+    link(item.prUrl, item.pr ? `Open pull request ${item.pr}` : 'Open pull request'));
+}
 
 const link = (href, text) => (href ? el('a', { class: 'act', href }, text) : null);
 const firstSentence = (text = '') => (text.match(/^.*?[.!?](?=\s|$)/) || [text])[0];

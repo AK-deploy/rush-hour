@@ -45,12 +45,25 @@ const thrownAwayOf = (e) => ({
   reason: field(e, 'reason'),
   readsBefore: field(e, 'readsBefore'),
   readsAfter: field(e, 'readsAfter'),
+  recordsBefore: field(e, 'recordsBefore'),
+  recordsAfter: field(e, 'recordsAfter'),
   pr: field(e, 'pr'),
   prUrl: field(e, 'prUrl'),
   at: e.at,
 });
 
-const needsYouOf = (e) => ({ page: e.page, what: field(e, 'what'), prUrl: field(e, 'prUrl'), at: e.at });
+const needsYouOf = (e) => ({
+  page: e.page,
+  what: field(e, 'what'),
+  pr: field(e, 'pr'),
+  prUrl: field(e, 'prUrl'),
+  readsBefore: field(e, 'readsBefore'),
+  readsAfter: field(e, 'readsAfter'),
+  recordsBefore: field(e, 'recordsBefore'),
+  recordsAfter: field(e, 'recordsAfter'),
+  sameAnswers: field(e, 'sameAnswers'),
+  at: e.at,
+});
 
 const RESOLVED = ['merged', 'thrown-away'];
 

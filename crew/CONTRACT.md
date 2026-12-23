@@ -224,8 +224,8 @@ State that must survive a kill (hour number, seed, settled pages, start time) li
   rushBefore: [{ minute, reads }], rushNow: [{ minute, reads }],   // first replay of the night, latest replay
   totals: { readsBefore, readsNow, recordsBefore, recordsNow, merged, thrownAway, needsYou },
   fixes:      [{ page, what, readsBefore, readsAfter, recordsBefore, recordsAfter, sameAnswers, pr, prUrl, tirionSession, at }],
-  thrownAway: [{ page, reason, readsBefore, readsAfter, pr, prUrl, at }],
-  needsYou:   [{ page, what, prUrl, at }],
+  thrownAway: [{ page, reason, readsBefore, readsAfter, recordsBefore, recordsAfter, pr, prUrl, at }],
+  needsYou:   [{ page, what, pr, prUrl, readsBefore, readsAfter, recordsBefore, recordsAfter, sameAnswers, at }],
   log: [{ at, step, text }]             // the last 60 lines, crashes and resumes included
 }
 ```
