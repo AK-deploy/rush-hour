@@ -27,6 +27,11 @@ Times are India time. Every number is in the logs named.
 | 20:47 to 21:06 | Second trial. The crew picked the tag page (48,545 database reads for one visit). Tirion's first try kept all 300 answers but saved only 3%, so the crew sent it back. The second try went from 2,184,543 reads to 1,079,812 with all 300 answers the same. The crew opened a pull request and waited for SonarQube. | [`runs/trials/trial-2.log`](runs/trials/trial-2.log) |
 | 21:01:49 | Pull-the-plug test, inside that trial: `kill -9` in the middle of a check. Started again at 21:01:52, and at 21:01:55 the crew logged "carrying on from step check". | [`runs/trials/trial-2-plug-test.txt`](runs/trials/trial-2-plug-test.txt) |
 | 21:09:00 | The night run starts, asked to run for six hours. | [`runs/night-shift.log`](runs/night-shift.log) |
+| 21:16 | Night run, tag page: thrown away. One Tirion session died with a provider error ("Claude Code stopped before it answered") and the other try saved only 3%. | same log |
+| 21:26 | Night run, article list: 2,657,743 reads down to 1,397,258, all 300 answers the same. Pull request #2 is open and waiting for SonarQube. | same log, [pull request 2](https://github.com/AK-deploy/rush-hour/pull/2) |
+
+What came after that is on the [morning report](https://ak-deploy.github.io/rush-hour/), which the crew
+updates by itself after every page.
 
 Testing the parts and the two trials turned up six problems in the crew, and one thing the report
 was missing. Tirion handled each from a written prompt, most in under a minute; the prompts and
