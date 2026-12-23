@@ -52,3 +52,11 @@
 2026-12-23 22:15:37  gate      Liked articles: SonarQube says no-answer
 2026-12-23 22:15:37  decide    Liked articles: waiting for you, SonarQube gave no answer in 4 minutes, so the pull request stays open.
 2026-12-23 22:15:37  report    Liked articles: report written
+2026-12-23 22:19:26  replay    Hour 1: 300 requests, 6,401,745 reads, 2,561,475 records
+2026-12-23 22:19:30  find      Article: 4,058 reads a visit. It is the only unsettled page and has a high cost of 4058.3 reads per visit.
+2026-12-23 22:21:29  fix       Article: try 1 (first): Tirion finished in 116s
+2026-12-23 22:23:58  check     Article: 121,749 reads -> 68,381, all 300 answers the same
+2026-12-23 22:24:06  propose   Article: pull request #6
+2026-12-23 22:28:11  gate      Article: SonarQube says no-answer
+2026-12-23 22:28:11  decide    Article: waiting for you, SonarQube gave no answer in 4 minutes, so the pull request stays open.
+2026-12-23 22:28:11  report    Article: report written
