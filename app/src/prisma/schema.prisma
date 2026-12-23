@@ -21,6 +21,9 @@ model Article {
   authorId    Int
   favoritedBy User[]    @relation("UserFavorites")
   comments    Comment[]
+
+  @@index([authorId])
+  @@index([createdAt])
 }
 
 model Comment {

@@ -10,6 +10,7 @@ import {
 describe('ArticleService', () => {
   describe('article lists read only what they map', () => {
     const article = {
+      id: 7,
       slug: 's',
       title: 't',
       description: 'd',
@@ -17,41 +18,56 @@ describe('ArticleService', () => {
       createdAt: new Date(0),
       updatedAt: new Date(0),
       tagList: [{ name: 'tag16' }],
-      favoritedBy: [{ id: 1 }, { id: 2 }],
+      favoritedBy: [{ id: 2 }],
       author: { username: 'u', bio: null, image: null, followedBy: [{ id: 2 }] },
     };
 
-    const includeArg = (mock: jest.Mock) => mock.mock.calls[0][0].include;
+    const includeArg = (mock: any) => mock.mock.calls[0][0].include;
 
-    test('getArticles has no _count aggregate and selects ids only', async () => {
+    const arrange = () => {
       // @ts-ignore
       prismaMock.article.count.mockResolvedValue(1);
       // @ts-ignore
       prismaMock.article.findMany.mockResolvedValue([article]);
+      // @ts-ignore
+      prismaMock.$queryRaw.mockResolvedValue([{ article: 7, total: BigInt(5) }]);
+    };
+
+    test('getArticles filters relations to the reader and counts favorites separately', async () => {
+      arrange();
 
       const result = await getArticles({ tag: 'tag16', limit: '10' }, 2);
 
-      const include = includeArg(prismaMock.article.findMany as any);
+      const include = includeArg(prismaMock.article.findMany);
       expect(include._count).toBeUndefined();
-      expect(include.favoritedBy).toEqual({ select: { id: true } });
-      expect(include.author.select.followedBy).toEqual({ select: { id: true } });
-      expect(result.articles[0].favoritesCount).toBe(2);
+      expect(include.favoritedBy).toEqual({ where: { id: 2 }, select: { id: true } });
+      expect(include.author.select.followedBy).toEqual({ where: { id: 2 }, select: { id: true } });
+      expect(result.articles[0].favoritesCount).toBe(5);
       expect(result.articles[0].favorited).toBe(true);
       expect(result.articles[0].author.following).toBe(true);
     });
 
-    test('getFeed has no _count aggregate and selects ids only', async () => {
-      // @ts-ignore
-      prismaMock.article.count.mockResolvedValue(1);
-      // @ts-ignore
-      prismaMock.article.findMany.mockResolvedValue([article]);
+    test('getArticles for a signed-out reader loads no favoritedBy rows', async () => {
+      arrange();
 
-      const result = await getFeed(0, 10, 1);
+      const result = await getArticles({ tag: 'tag16' });
 
-      const include = includeArg(prismaMock.article.findMany as any);
-      expect(include._count).toBeUndefined();
-      expect(result.articles[0].favoritesCount).toBe(2);
-      expect(result.articles[0].favorited).toBe(true);
+      const include = includeArg(prismaMock.article.findMany);
+      expect(include.favoritedBy).toBe(false);
+      expect(include.author.select.followedBy).toBe(false);
+      expect(result.articles[0].favoritesCount).toBe(5);
+      expect(result.articles[0].favorited).toBe(false);
+      expect(result.articles[0].author.following).toBe(false);
+    });
+
+    test('articles nobody favorited get a count of 0', async () => {
+      arrange();
+      // @ts-ignore
+      prismaMock.$queryRaw.mockResolvedValue([]);
+
+      const result = await getFeed(0, 10, 2);
+
+      expect(result.articles[0].favoritesCount).toBe(0);
     });
   });
 
