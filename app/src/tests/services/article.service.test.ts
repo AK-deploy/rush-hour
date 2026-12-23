@@ -23,41 +23,72 @@ describe('ArticleService', () => {
   });
 
   describe('getCommentsByArticle', () => {
-    const mockedArticle = {
-      comments: [
-        {
-          id: 1,
-          body: 'hello',
-          author: {
-            username: 'a',
-            bio: null,
-            image: null,
-            followedBy: [{ id: 7 }],
-          },
-        },
-      ],
-    };
+    const date = new Date();
+    const makeComment = (
+      id: number,
+      authorId: number,
+      demo: boolean,
+      followedBy: any[]
+    ) => ({
+      id,
+      createdAt: date,
+      updatedAt: date,
+      body: 'hello',
+      author: {
+        id: authorId,
+        demo,
+        username: 'a',
+        bio: null,
+        image: null,
+        followedBy,
+      },
+    });
+    const comments = [
+      makeComment(1, 10, true, [{ id: 7 }]),
+      makeComment(2, 11, false, []),
+      makeComment(3, 7, false, []),
+    ];
 
-    test('should only load follower ids and map following', async () => {
+    beforeEach(() => {
       // @ts-ignore
-      prismaMock.article.findUnique.mockResolvedValue(mockedArticle);
+      prismaMock.article.findUnique.mockResolvedValue({ id: 5 });
+      // @ts-ignore
+      prismaMock.comment.findMany.mockResolvedValue(comments);
+    });
 
+    test('should load comments by article id with only the reader follow row', async () => {
       const result: any = await getCommentsByArticle('slug', 7);
 
-      expect(result[0].author).toEqual({ username: 'a', bio: null, image: null, following: true });
-      const args: any = prismaMock.article.findUnique.mock.calls[0][0];
-      expect(args.include.comments.select.author.select.followedBy).toEqual({
+      expect(result.map((c: any) => c.id)).toEqual([1, 3]);
+      expect(result[0]).toEqual({
+        id: 1,
+        createdAt: date,
+        updatedAt: date,
+        body: 'hello',
+        author: { username: 'a', bio: null, image: null, following: true },
+      });
+      expect(result[1].author.following).toBe(false);
+      const args: any = prismaMock.comment.findMany.mock.calls[0][0];
+      expect(args.where).toEqual({ articleId: 5 });
+      expect(args.select.author.select.followedBy).toEqual({
+        where: { id: 7 },
         select: { id: true },
       });
     });
 
-    test('should report not following for signed-out readers', async () => {
-      // @ts-ignore
-      prismaMock.article.findUnique.mockResolvedValue(mockedArticle);
-
+    test('should show only demo comments and skip follows for signed-out readers', async () => {
       const result: any = await getCommentsByArticle('slug');
 
+      expect(result.map((c: any) => c.id)).toEqual([1]);
       expect(result[0].author.following).toBe(false);
+      const args: any = prismaMock.comment.findMany.mock.calls[0][0];
+      expect(args.select.author.select.followedBy).toBe(false);
+    });
+
+    test('should return undefined when the article does not exist', async () => {
+      prismaMock.article.findUnique.mockResolvedValue(null);
+
+      await expect(getCommentsByArticle('missing')).resolves.toBeUndefined();
     });
   });
 
@@ -104,9 +135,9 @@ describe('ArticleService', () => {
       prismaMock.article.update.mockResolvedValue(mockedArticleResponse);
 
       // Then
-      await expect(favoriteArticle(slug, mockedUserResponse.id)).resolves.toHaveProperty(
-        'favoritesCount',
-      );
+      await expect(
+        favoriteArticle(slug, mockedUserResponse.id)
+      ).resolves.toHaveProperty('favoritesCount');
     });
 
     test('should throw an error if no user is found', async () => {
@@ -163,9 +194,9 @@ describe('ArticleService', () => {
       prismaMock.article.update.mockResolvedValue(mockedArticleResponse);
 
       // Then
-      await expect(unfavoriteArticle(slug, mockedUserResponse.id)).resolves.toHaveProperty(
-        'favoritesCount',
-      );
+      await expect(
+        unfavoriteArticle(slug, mockedUserResponse.id)
+      ).resolves.toHaveProperty('favoritesCount');
     });
 
     test('should throw an error if no user is found', async () => {
