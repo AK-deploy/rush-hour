@@ -348,6 +348,7 @@ h2 {
 
 .meter .was i { background: var(--jam); }
 .meter .is i { background: var(--go); }
+.weak .meter .is i { background: var(--ink-3); }
 .meter dd { margin: 0; text-align: right; }
 .meter dd small { color: var(--ink-3); font-size: inherit; }
 
@@ -480,6 +481,8 @@ function el(tag, attrs = {}, ...kids) {
   return node;
 }
 
+// Sentences from the log carry bare numbers like 2184543; this gives them their commas.
+const tidy = (text = '') => String(text).replace(/\d{5,}/g, (digits) => whole.format(Number(digits)));
 const plural = (n, one, many) => `${whole.format(n)} ${n === 1 ? one : many}`;
 const clock = (iso) => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 const drop = (before, after) => (before > 0 ? Math.round((1 - after / before) * 100) : 0);
@@ -581,7 +584,8 @@ function addProbe(roads, before, now) {
 function numbersTable(before, now) {
   const head = el('tr', {}, el('th', {}, 'Minute'), el('th', {}, 'Reads before'), now ? el('th', {}, 'Reads now') : null);
   const rows = before.map((reads, minute) => el('tr', {}, el('td', {}, String(minute)), el('td', {}, whole.format(reads)), now ? el('td', {}, whole.format(now[minute])) : null));
-  return el('table', { class: 'sr' }, el('caption', {}, 'Database reads in each minute of the busy hour'), el('thead', {}, head), el('tbody', {}, ...rows));
+  const table = el('table', {}, el('caption', {}, 'Database reads in each minute of the busy hour'), el('thead', {}, head), el('tbody', {}, ...rows));
+  return el('div', { class: 'sr' }, table);
 }
 
 // ---- the lists --------------------------------------------------------------------------------
@@ -592,7 +596,8 @@ function meter(fix) {
     el('dt', { class: kind }, el('i', { style: `--w:${(value / top) * 100}%` }), el('span', { class: 'sr' }, kind === 'was' ? 'Before' : 'Now')),
     el('dd', {}, whole.format(value), ' ', el('small', {}, 'reads')),
   ];
-  const caption = el('figcaption', {}, el('b', {}, `${drop(fix.readsBefore, fix.readsAfter)}%`), 'fewer database reads');
+  const saved = drop(fix.readsBefore, fix.readsAfter);
+  const caption = el('figcaption', {}, el('b', {}, `${Math.abs(saved)}%`), saved >= 0 ? 'fewer database reads' : 'more database reads');
   return el('figure', { class: 'meter' }, caption, el('dl', {}, ...bar('was', fix.readsBefore), ...bar('is', fix.readsAfter)));
 }
 
@@ -604,22 +609,26 @@ function fixRow(fix) {
     link(fix.prUrl, `Pull request ${fix.pr}`));
 }
 
-const goneRow = (item) => el('li', { class: 'row plain' },
-  el('div', {}, el('h3', {}, item.page), el('p', { class: 'what why' }, item.reason)),
-  link(item.prUrl, item.pr ? `Closed pull request ${item.pr}` : 'See the try'));
+function goneRow(item) {
+  const measured = Number.isFinite(item.readsBefore) && Number.isFinite(item.readsAfter);
+  return el('li', { class: measured ? 'row weak' : 'row plain' },
+    el('div', {}, el('h3', {}, item.page), el('p', { class: 'what why' }, tidy(item.reason))),
+    measured ? meter(item) : null,
+    link(item.prUrl, item.pr ? `Closed pull request ${item.pr}` : 'See the try'));
+}
 
 // A waiting fix shows what it would gain, so the reader can decide without opening anything.
 function needsRow(item) {
   const measured = Number.isFinite(item.readsBefore) && Number.isFinite(item.readsAfter);
   const proof = measured && item.sameAnswers ? el('ul', { class: 'proof' }, el('li', {}, 'Every answer the same')) : null;
   return el('li', { class: measured ? 'row' : 'row plain' },
-    el('div', {}, el('h3', {}, item.page), el('p', { class: 'what' }, item.what), proof),
+    el('div', {}, el('h3', {}, item.page), el('p', { class: 'what' }, tidy(item.what)), proof),
     measured ? meter(item) : null,
     link(item.prUrl, item.pr ? `Open pull request ${item.pr}` : 'Open pull request'));
 }
 
 const link = (href, text) => (href ? el('a', { class: 'act', href }, text) : null);
-const firstSentence = (text = '') => (text.match(/^.*?[.!?](?=\s|$)/) || [text])[0];
+const firstSentence = (text = '') => tidy((text.match(/^.*?[.!?](?=\s|$)/) || [text])[0]);
 
 function block({ kind, title, items, row, empty }) {
   if (!items.length && !empty) return null;
@@ -632,7 +641,7 @@ function block({ kind, title, items, row, empty }) {
 function logBlock(lines) {
   const row = (line) => {
     const plug = ['start', 'resume', 'error', 'finish'].includes(line.step);
-    return el('li', { class: plug ? 'plug' : null }, el('time', { datetime: line.at }, clock(line.at)), el('b', {}, line.step), el('span', {}, line.text));
+    return el('li', { class: plug ? 'plug' : null }, el('time', { datetime: line.at }, clock(line.at)), el('b', {}, line.step), el('span', {}, tidy(line.text)));
   };
   return el('details', { class: 'log' }, el('summary', {}, 'The night, line by line'), el('ol', {}, ...lines.map(row)));
 }
@@ -659,7 +668,7 @@ function stateLine(data) {
 
 function render(data) {
   stateLine(data);
-  const night = el('section', { class: 'night' }, el('h1', {}, headline(data)), el('p', {}, data.summary));
+  const night = el('section', { class: 'night' }, el('h1', {}, headline(data)), el('p', {}, tidy(data.summary)));
   const road = data.rushBefore.length ? roadSection(data) : null;
   const needs = block({ kind: 'needs', title: 'Needs you', items: data.needsYou, row: needsRow });
   const fixed = block({ kind: 'fixed', title: 'Fixed', items: data.fixes, row: fixRow, empty: 'No fix has been merged yet.' });
