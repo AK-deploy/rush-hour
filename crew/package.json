@@ -1,0 +1,20 @@
+{
+  "name": "rush-hour-crew",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The Rush Hour night crew: replay, find, fix, check, approve.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "night": "node src/night.mjs",
+    "test": "node --test --experimental-test-coverage --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info test/"
+  },
+  "dependencies": {
+    "@future-agi/omega-core": "^1.9.0",
+    "@future-agi/omega-sdk": "^1.9.0",
+    "pg": "^8.23.1"
+  }
+}

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+.reference/
+.scannerwork/
+runs/state/
+.*.log
+.body.json
+.DS_Store
