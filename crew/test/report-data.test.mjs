@@ -102,6 +102,38 @@ test('buildReport sorts the decisions into fixes, thrown away and needs you', as
   ]);
 });
 
+test('a waiting item leaves needsYou once a later decision about the same pull request settles it', async () => {
+  const waiting = event('2026-12-23T21:00:00Z', 'decide', { page: 'Comments', data: { outcome: 'needs-you', what: 'no answer', pr: 9, prUrl: 'u9' } });
+  const other = event('2026-12-23T21:10:00Z', 'decide', { page: 'Tags', data: { outcome: 'needs-you', what: 'no answer', pr: 10, prUrl: 'u10' } });
+  const merged = event('2026-12-23T22:00:00Z', 'decide', {
+    page: 'Comments',
+    data: { outcome: 'merged', what: 'Added an index.', readsBefore: 400, readsAfter: 40, recordsBefore: 9, recordsAfter: 9, sameAnswers: true, pr: 9, prUrl: 'u9', tirionSession: 's' },
+  });
+  const closed = event('2026-12-23T22:30:00Z', 'decide', { page: 'Tags', data: { outcome: 'thrown-away', reason: 'closed by a person', readsBefore: 30, readsAfter: 5, pr: 10, prUrl: 'u10' } });
+  const build = (events) => buildReport(events, { now: fixedNow, summarize: async () => 'x' });
+
+  const open = await build([waiting, other]);
+  assert.deepEqual(open.needsYou.map((n) => n.page), ['Comments', 'Tags']);
+
+  const one = await build([waiting, other, merged]);
+  assert.deepEqual(one.needsYou.map((n) => n.page), ['Tags']);
+  assert.deepEqual([one.fixes[0].page, one.fixes[0].readsAfter, one.fixes[0].what, one.fixes[0].pr], ['Comments', 40, 'Added an index.', 9]);
+
+  const both = await build([waiting, other, merged, closed]);
+  assert.deepEqual(both.needsYou, []);
+  assert.deepEqual([both.thrownAway[0].page, both.thrownAway[0].reason, both.thrownAway[0].readsAfter], ['Tags', 'closed by a person', 5]);
+  assert.deepEqual([both.totals.merged, both.totals.thrownAway, both.totals.needsYou], [1, 1, 0]);
+});
+
+test('a decision about another pull request, or one that came earlier, does not settle a waiting item', async () => {
+  const settledFirst = event('2026-12-23T20:00:00Z', 'decide', { page: 'A', data: { outcome: 'merged', pr: 9 } });
+  const waiting = event('2026-12-23T21:00:00Z', 'decide', { page: 'A', data: { outcome: 'needs-you', pr: 9 } });
+  const unrelated = event('2026-12-23T22:00:00Z', 'decide', { page: 'B', data: { outcome: 'merged', pr: 4 } });
+  const noNumber = event('2026-12-23T22:10:00Z', 'decide', { page: 'C', data: { outcome: 'thrown-away' } });
+  const data = await buildReport([settledFirst, waiting, unrelated, noNumber], { now: fixedNow, summarize: async () => 'x' });
+  assert.equal(data.needsYou.length, 1);
+});
+
 test('the Reporter gets the findings, and a failing Reporter leaves a plain sentence', async () => {
   let seen;
   const events = nightEvents(NIGHT);

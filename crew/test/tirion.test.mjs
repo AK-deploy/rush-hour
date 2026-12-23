@@ -144,3 +144,135 @@ test('execFileText returns output and wraps failures with the error text', async
     (err) => /nope/.test(err.message) && err.cause.code === 3,
   );
 });
+
+// ---- orphans -------------------------------------------------------------------------------
+
+const promptPath = (dir, file) => path.join(dir, 'prompts', file);
+
+// A fake process table: `survives` lists the signals a pid ignores.
+function fakeProcesses(table) {
+  let time = 0;
+  const signals = [];
+  const alive = new Set(Object.keys(table).map(Number));
+  return {
+    signals,
+    alive,
+    procs: {
+      isAlive: (pid) => alive.has(pid),
+      commandOf: async (pid) => table[pid].command,
+      kill: (pid, signal) => {
+        signals.push(`${signal} ${pid}`);
+        if (!table[pid].ignores?.includes(signal)) alive.delete(pid);
+      },
+      now: () => time,
+      sleep: async (ms) => {
+        time += ms;
+      },
+    },
+  };
+}
+
+async function writePid(dir, pid) {
+  await fs.mkdir(path.join(dir, 'prompts'), { recursive: true });
+  await fs.writeFile(promptPath(dir, 'x.pid'), String(pid));
+}
+
+test('the child pid is on disk while tirion runs and gone afterwards', async () => {
+  let seen = null;
+  const { dir, deps } = await setup(async ({ args, options }) => {
+    options.onSpawn(4321);
+    seen = await fs.readFile(promptPath(dir, 'x.pid'), 'utf8');
+    return writeResult(args, COMPLETED);
+  });
+  await askTirion({ cwd: '/w', prompt: 'p', name: 'x' }, deps);
+  assert.equal(seen, '4321');
+  await assert.rejects(fs.stat(promptPath(dir, 'x.pid')));
+});
+
+test('the pid file is removed when the run fails', async () => {
+  const { dir, deps } = await setup(({ options }) => {
+    options.onSpawn(4321);
+    throw new Error('boom');
+  });
+  await askTirion({ cwd: '/w', prompt: 'p', name: 'x' }, deps);
+  await assert.rejects(fs.stat(promptPath(dir, 'x.pid')));
+});
+
+test('an orphaned tirion is ended with SIGTERM before a new run starts', async () => {
+  const { dir, calls, deps } = await setup(({ args }) => writeResult(args, COMPLETED));
+  const { signals, alive, procs } = fakeProcesses({ 555: { command: 'node /usr/bin/tirion --prompt @x' } });
+  await writePid(dir, 555);
+  await askTirion({ cwd: '/w', prompt: 'p', name: 'x' }, { ...deps, ...procs });
+  assert.deepEqual(signals, ['SIGTERM 555']);
+  assert.equal(alive.size, 0);
+  assert.equal(calls.length, 1);
+});
+
+test('an orphan that ignores SIGTERM is killed after five seconds', async () => {
+  const { dir, deps } = await setup(({ args }) => writeResult(args, COMPLETED));
+  const { signals, procs } = fakeProcesses({ 555: { command: 'tirion', ignores: ['SIGTERM'] } });
+  await writePid(dir, 555);
+  await askTirion({ cwd: '/w', prompt: 'p', name: 'x' }, { ...deps, ...procs });
+  assert.deepEqual(signals, ['SIGTERM 555', 'SIGKILL 555']);
+});
+
+test('a pid that belongs to another program is left alone', async () => {
+  const { dir, calls, deps } = await setup(({ args }) => writeResult(args, COMPLETED));
+  const { signals, procs } = fakeProcesses({ 555: { command: '/usr/bin/vim notes.md' } });
+  await writePid(dir, 555);
+  await askTirion({ cwd: '/w', prompt: 'p', name: 'x' }, { ...deps, ...procs });
+  assert.deepEqual(signals, []);
+  assert.equal(calls.length, 1);
+});
+
+test('a dead pid or a junk pid file is ignored', async () => {
+  const { dir, deps } = await setup(({ args }) => writeResult(args, COMPLETED));
+  const { signals, procs } = fakeProcesses({});
+  await writePid(dir, 555);
+  await askTirion({ cwd: '/w', prompt: 'p', name: 'x' }, { ...deps, ...procs });
+  await fs.writeFile(promptPath(dir, 'x.pid'), 'not a number');
+  await askTirion({ cwd: '/w', prompt: 'p', name: 'x' }, { ...deps, ...procs });
+  assert.deepEqual(signals, []);
+});
+
+test('a completed result from an orphaned run is returned without starting tirion', async () => {
+  const { dir, calls, deps } = await setup(() => {
+    throw new Error('must not run');
+  });
+  await writePid(dir, 555);
+  await fs.writeFile(promptPath(dir, 'x.result.json'), JSON.stringify(COMPLETED));
+  const { procs } = fakeProcesses({});
+  const out = await askTirion({ cwd: '/w', prompt: 'p', name: 'x' }, { ...deps, ...procs });
+  assert.equal(out.ok, true);
+  assert.equal(out.sessionId, 'sess-1');
+  assert.equal(calls.length, 0);
+  assert.ok(await fs.stat(promptPath(dir, 'x.result.json')));
+  await assert.rejects(fs.stat(promptPath(dir, 'x.pid')));
+});
+
+test('an unfinished result from an orphaned run is deleted and tirion starts again', async () => {
+  const failed = { ...COMPLETED, outcome: { status: 'failed' }, session_id: 'old' };
+  const { dir, calls, deps } = await setup(({ args }) => writeResult(args, COMPLETED));
+  await writePid(dir, 555);
+  await fs.writeFile(promptPath(dir, 'x.result.json'), JSON.stringify(failed));
+  const { procs } = fakeProcesses({});
+  const out = await askTirion({ cwd: '/w', prompt: 'p', name: 'x' }, { ...deps, ...procs });
+  assert.equal(calls.length, 1);
+  assert.equal(out.sessionId, 'sess-1');
+});
+
+test('a completed result with no pid file is old news and is replaced', async () => {
+  const { dir, calls, deps } = await setup(({ args }) => writeResult(args, { ...COMPLETED, session_id: 'new' }));
+  await fs.mkdir(path.join(dir, 'prompts'), { recursive: true });
+  await fs.writeFile(promptPath(dir, 'x.result.json'), JSON.stringify(COMPLETED));
+  const out = await askTirion({ cwd: '/w', prompt: 'p', name: 'x' }, deps);
+  assert.equal(calls.length, 1);
+  assert.equal(out.sessionId, 'new');
+});
+
+test('execFileText reports the child pid to onSpawn', async () => {
+  const pids = [];
+  await execFileText(process.execPath, ['-e', ''], { onSpawn: (pid) => pids.push(pid) });
+  assert.equal(pids.length, 1);
+  assert.ok(Number.isInteger(pids[0]));
+});

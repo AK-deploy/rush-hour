@@ -52,13 +52,25 @@ const thrownAwayOf = (e) => ({
 
 const needsYouOf = (e) => ({ page: e.page, what: field(e, 'what'), prUrl: field(e, 'prUrl'), at: e.at });
 
+const RESOLVED = ['merged', 'thrown-away'];
+
+// A waiting pull request is settled by a later decision about the same pull request.
+const resolvedBy = (waiting, later) =>
+  RESOLVED.includes(field(later, 'outcome')) && field(later, 'pr') !== null && field(later, 'pr') === field(waiting, 'pr');
+
+function stillWaiting(decisions) {
+  return decisions
+    .filter((e) => field(e, 'outcome') === 'needs-you')
+    .filter((e) => !decisions.slice(decisions.indexOf(e) + 1).some((later) => resolvedBy(e, later)));
+}
+
 function outcomes(events) {
   const decisions = events.filter((e) => e.step === 'decide');
   const of = (name) => decisions.filter((e) => field(e, 'outcome') === name);
   return {
     fixes: of('merged').map(fixOf),
     thrownAway: of('thrown-away').map(thrownAwayOf),
-    needsYou: of('needs-you').map(needsYouOf),
+    needsYou: stillWaiting(decisions).map(needsYouOf),
   };
 }
 

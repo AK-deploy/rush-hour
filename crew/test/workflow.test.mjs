@@ -12,8 +12,11 @@ import {
   ctxOf,
   fixBrief,
   gateBrief,
+  decisionLine,
   loadDeps,
   pageWorkflow,
+  recheckPr,
+  settledData,
   readCheckpoint,
   retryBrief,
   runPage,
@@ -133,6 +136,7 @@ test('the replay, the find and the decision are written down with the numbers th
       outcome: 'merged',
       reason: null,
       what: 'Added an index.',
+      change: 'Added an index.',
       readsBefore: 80000,
       readsAfter: 2000,
       recordsBefore: 20,
@@ -248,13 +252,33 @@ test('files outside src are named in the reason', async () => {
   assert.match(events.find((e) => e.step === 'check').data.reason, /outside src\/: README\.md/);
 });
 
-test('a Tirion run that fails is a failed try and nothing is built for it', async () => {
+const stoppedEarly = async () => ({ ok: false, sessionId: 'sess-1', finalText: 'Added an index.', seconds: 1 });
+
+test('a Tirion run that stopped early is still measured when it changed files under src', async () => {
   await freshState();
-  const { deps, calls } = fakes({ askTirion: async () => ({ ok: false, sessionId: null, finalText: '', seconds: 1 }) });
+  const { deps, calls, events } = fakes({ askTirion: stoppedEarly });
+  const result = await run(deps);
+  assert.equal(result.ctx.outcome, 'merged');
+  assert.equal(count(calls, 'cloneDatabase'), 1);
+  assert.equal(count(calls, 'commitAll'), 1);
+  assert.equal(events.find((e) => e.step === 'fix').text, 'Article list: try 1 (first): Tirion stopped early, measuring what it changed');
+});
+
+test('a Tirion run that stopped early and changed nothing is a failed try', async () => {
+  await freshState();
+  const { deps, calls, events } = fakes({ askTirion: stoppedEarly, changedFiles: async () => [] });
   const result = await run(deps);
   assert.equal(result.ctx.outcome, 'thrown-away');
   assert.equal(count(calls, 'cloneDatabase'), 0);
-  assert.equal(count(calls, 'commitAll'), 0);
+  assert.equal(events.find((e) => e.step === 'check').data.reason, 'Tirion changed no files.');
+});
+
+test('reads a visit are rounded to a whole number in the lines written for people', async () => {
+  await freshState();
+  const rows = [{ ...pageRow('Article list', 48545.4), reads: 97090.8 }];
+  const { deps, events } = fakes({ before: replayOf(rows) });
+  await run(deps);
+  assert.match(events.find((e) => e.step === 'find').text, /^Article list: 48,545 reads a visit\./);
 });
 
 test('a change that does not build is a failed try with the first line of the error', async () => {
@@ -430,6 +454,8 @@ test('the briefs carry what Tirion needs to know', () => {
     '@@index',
     'src/tests',
     'Keep functions small.',
+    'Seven tests in src/tests/services/auth.service.test.ts need a live database and fail in a clean checkout. They are not yours to fix: do not run the whole suite as your closing check.',
+    'Run only the tests for what you changed, for example `npx jest src/tests/services/article.service.test.ts`.',
     '60 seconds',
     'never start a server',
     'in two sentences',
@@ -440,6 +466,93 @@ test('the briefs carry what Tirion needs to know', () => {
   assert.match(fixBrief({ page: 'p', pageRow: pageRow('p', 1), rule: { minDrop: 0.25, noise: 0.1 } }), /at least 25%.*more than 10% worse/);
   assert.match(retryBrief('answers differ'), /did not work: answers differ/);
   assert.match(gateBrief([]), /no condition was listed/);
+});
+
+test('a waiting page keeps its decision in the context for the night to look at again', async () => {
+  await freshState();
+  const { deps } = fakes({ gates: [{ status: 'no-answer', conditions: [] }] });
+  const { ctx } = await run(deps);
+  assert.equal(ctx.outcome, 'needs-you');
+  assert.equal(ctx.decision.change, 'Added an index.');
+  assert.equal(ctx.pr.number, 7);
+  assert.equal(ctx.branch, 'rush/h1-article-list');
+});
+
+const ITEM = {
+  page: 'Article list',
+  pr: 7,
+  prUrl: 'https://example.test/pull/7',
+  branch: 'rush/h1-article-list',
+  data: { outcome: 'needs-you', reason: 'no answer', what: 'no answer', change: 'Added an index.', readsBefore: 80000, readsAfter: 2000, sameAnswers: true },
+};
+
+function recheckFakes({ state = 'OPEN', gate = { status: 'none', conditions: [] } } = {}) {
+  const calls = [];
+  const record = (name, result) => async () => { calls.push(name); return result; };
+  const deps = {
+    prState: record('prState', state),
+    gateFor: record('gateFor', gate),
+    mergePr: record('mergePr', { merged: true }),
+    closePr: async (arg) => { calls.push('closePr'); calls.push(arg.comment); },
+    syncMain: record('syncMain', null),
+    migrate: async (arg) => { calls.push(`migrate ${arg.appDir === cfg.appDir}`); },
+  };
+  return { deps, calls };
+}
+
+const BEFORE = () => path.join(cfg.stateDir, 'replay-before.json');
+
+test('a pull request a person merged is landed: main is synced, migrated, and the old measurement goes', async () => {
+  await freshState();
+  await fs.writeFile(BEFORE(), '{}');
+  const { deps, calls } = recheckFakes({ state: 'MERGED' });
+  assert.deepEqual(await recheckPr(ITEM, deps), { outcome: 'merged', reason: null });
+  assert.deepEqual(calls, ['prState', 'syncMain', 'migrate true']);
+  await assert.rejects(fs.access(BEFORE()));
+});
+
+test('a pull request a person closed is thrown away and nothing else happens', async () => {
+  await freshState();
+  const { deps, calls } = recheckFakes({ state: 'CLOSED' });
+  assert.deepEqual(await recheckPr(ITEM, deps), { outcome: 'thrown-away', reason: 'closed by a person' });
+  assert.deepEqual(calls, ['prState']);
+});
+
+test('an open pull request whose gate passed is merged and landed', async () => {
+  await freshState();
+  await fs.writeFile(BEFORE(), '{}');
+  const { deps, calls } = recheckFakes({ gate: { status: 'passed', conditions: [] } });
+  assert.equal((await recheckPr(ITEM, deps)).outcome, 'merged');
+  assert.deepEqual(calls, ['prState', 'gateFor', 'mergePr', 'syncMain', 'migrate true']);
+  await assert.rejects(fs.access(BEFORE()));
+});
+
+test('an open pull request whose gate failed is closed with the failing conditions', async () => {
+  await freshState();
+  await fs.writeFile(BEFORE(), '{}');
+  const gate = { status: 'failed', conditions: [{ metric: 'new_coverage', actual: '50', limit: '80' }] };
+  const { deps, calls } = recheckFakes({ gate });
+  const result = await recheckPr(ITEM, deps);
+  assert.equal(result.outcome, 'thrown-away');
+  assert.match(result.reason, /new_coverage was 50 \(limit 80\)/);
+  assert.deepEqual(calls.slice(0, 3), ['prState', 'gateFor', 'closePr']);
+  assert.match(calls[3], /new_coverage was 50/);
+  await fs.access(BEFORE());
+});
+
+test('a gate with no answer keeps the pull request waiting and touches nothing', async () => {
+  await freshState();
+  const { deps, calls } = recheckFakes();
+  assert.equal(await recheckPr(ITEM, deps), null);
+  assert.deepEqual(calls, ['prState', 'gateFor']);
+});
+
+test('settledData has the decide shape: the recorded numbers, the new outcome and Tirion\'s own words', () => {
+  const data = settledData(ITEM, { outcome: 'merged', reason: null });
+  assert.deepEqual(data, { ...ITEM.data, outcome: 'merged', reason: null, what: 'Added an index.', pr: 7, prUrl: ITEM.prUrl });
+  assert.equal(settledData({ ...ITEM, data: null }, { outcome: 'thrown-away', reason: 'x' }).what, '');
+  assert.equal(decisionLine('Tags', { outcome: 'thrown-away', reason: 'closed by a person' }), 'Tags: thrown away, closed by a person');
+  assert.equal(decisionLine('Tags', { outcome: 'merged', reason: null }), 'Tags: merged');
 });
 
 test('loadDeps brings in the real modules of the other parts', async () => {

@@ -174,6 +174,120 @@ test('a run that succeeds without a context counts as a failure', async () => {
   assert.equal(steps(w.events).filter((s) => s === 'error').length, 1);
 });
 
+// ---- pull requests that wait for SonarQube ----
+
+const WAITING_CTX = {
+  page: 'Article list',
+  outcome: 'needs-you',
+  pr: { number: 7, url: 'https://example.test/pull/7' },
+  branch: 'rush/h1-article-list',
+  decision: { outcome: 'needs-you', what: 'no answer', change: 'Added an index.', readsBefore: 500, readsAfter: 50, recordsBefore: 80, recordsAfter: 80, sameAnswers: true, tirionSession: 's1' },
+};
+
+// Outside functions that count their calls; `state` and `gate` are functions of the call count.
+function outside({ state = () => 'OPEN', gate = () => ({ status: 'none', conditions: [] }) } = {}) {
+  const calls = [];
+  const count = (name) => calls.filter((c) => c === name).length;
+  const fakes = {
+    prState: async () => { calls.push('prState'); return state(count('prState')); },
+    gateFor: async () => { calls.push('gateFor'); return gate(count('gateFor')); },
+    mergePr: async () => { calls.push('mergePr'); },
+    closePr: async () => { calls.push('closePr'); },
+    syncMain: async () => { calls.push('syncMain'); },
+    migrate: async () => { calls.push('migrate'); },
+  };
+  return { fakes, calls, count };
+}
+
+const waitingFirst = ({ input }) => (input.settled.length === 0 && input.hour === 1 ? { status: 'succeeded', ctx: WAITING_CTX } : nothingLeft);
+const readNight = async (dir) => JSON.parse(await fs.readFile(path.join(dir, 'night.json'), 'utf8'));
+
+test('a page left waiting stays settled in every hour and is rechecked after the page, at every hour and every 2 minutes of rest', async () => {
+  const dir = await freshState();
+  const out = outside();
+  const w = world({ runPage: waitingFirst });
+  await runNight({ hours: 1 }, { ...w.deps, outside: out.fakes });
+
+  const later = w.inputs.slice(1).map((a) => a.input);
+  assert.ok(later.some((input) => input.hour === 2));
+  for (const input of later) assert.ok(input.settled.includes('Article list'), JSON.stringify(input));
+  const night = await readNight(dir);
+  assert.deepEqual(night.waiting, [{ page: 'Article list', pr: 7, prUrl: 'https://example.test/pull/7', branch: 'rush/h1-article-list', data: WAITING_CTX.decision }]);
+  assert.ok(out.count('gateFor') >= 10, `gateFor ${out.count('gateFor')}`);
+  assert.equal(w.events.some((e) => e.step === 'decide'), false);
+});
+
+test('a waiting pull request that a person merged is logged as merged with the recorded numbers and dropped', async () => {
+  const dir = await freshState();
+  const out = outside({ state: (n) => (n < 4 ? 'OPEN' : 'MERGED') });
+  const w = world({ runPage: waitingFirst });
+  await runNight({ hours: 1 }, { ...w.deps, outside: out.fakes });
+
+  const decides = w.events.filter((e) => e.step === 'decide');
+  assert.equal(decides.length, 1);
+  assert.equal(decides[0].page, 'Article list');
+  assert.deepEqual(decides[0].data, { ...WAITING_CTX.decision, outcome: 'merged', reason: null, what: 'Added an index.', pr: 7, prUrl: 'https://example.test/pull/7' });
+  assert.equal(out.count('syncMain'), 1);
+  assert.equal(out.count('migrate'), 1);
+  assert.deepEqual((await readNight(dir)).waiting, []);
+  assert.equal(out.count('prState'), 4);
+});
+
+test('a passed gate merges the pull request, a failed gate closes it, none logs nothing', async () => {
+  await freshState();
+  const passing = outside({ gate: () => ({ status: 'passed', conditions: [] }) });
+  const w1 = world({ runPage: waitingFirst });
+  await runNight({ hours: 1 }, { ...w1.deps, outside: passing.fakes });
+  assert.equal(passing.count('mergePr'), 1);
+  assert.equal(w1.events.find((e) => e.step === 'decide').data.outcome, 'merged');
+
+  await freshState();
+  const failing = outside({ gate: () => ({ status: 'failed', conditions: [{ metric: 'm', actual: '1', limit: '0' }] }) });
+  const w2 = world({ runPage: waitingFirst });
+  await runNight({ hours: 1 }, { ...w2.deps, outside: failing.fakes });
+  assert.equal(failing.count('closePr'), 1);
+  const decide = w2.events.find((e) => e.step === 'decide');
+  assert.equal(decide.data.outcome, 'thrown-away');
+  assert.match(decide.data.reason, /m was 1 \(limit 0\)/);
+  assert.equal(failing.count('gateFor'), 1);
+});
+
+test('a waiting pull request that a person closed is thrown away', async () => {
+  await freshState();
+  const out = outside({ state: () => 'CLOSED' });
+  const w = world({ runPage: waitingFirst });
+  await runNight({ hours: 1 }, { ...w.deps, outside: out.fakes });
+  const decide = w.events.find((e) => e.step === 'decide');
+  assert.equal(decide.data.reason, 'closed by a person');
+  assert.match(decide.text, /Article list: thrown away, closed by a person/);
+});
+
+test('a recheck that fails is logged with its first line and the pull request keeps waiting', async () => {
+  const dir = await freshState();
+  const out = outside({ state: () => { throw new Error('merge conflict\nmore text'); } });
+  const w = world({ runPage: waitingFirst });
+  await runNight({ hours: 1 }, { ...w.deps, outside: out.fakes });
+  const errors = w.events.filter((e) => e.step === 'error');
+  assert.ok(errors.length > 1);
+  assert.equal(errors[0].text, 'Article list: pull request #7 could not be rechecked: merge conflict');
+  assert.equal(errors[0].page, 'Article list');
+  assert.equal((await readNight(dir)).waiting.length, 1);
+});
+
+test('a waiting pull request from before a kill is rechecked when the night starts again', async () => {
+  const dir = await freshState();
+  const item = { page: 'Tags', pr: 3, prUrl: 'u', branch: 'b', data: { outcome: 'needs-you', change: 'x' } };
+  const saved = { startedAt: START - MINUTE, hour: 1, seed: 1, hourStartedAt: START - MINUTE, settled: [], waiting: [item] };
+  await fs.writeFile(path.join(dir, 'night.json'), JSON.stringify(saved));
+  const out = outside({ state: () => 'MERGED' });
+  const w = world({ runPage: () => nothingLeft });
+  w.deps.readCheckpoint = async () => null;
+  await runNight({ hours: 1 }, { ...w.deps, outside: out.fakes });
+  assert.deepEqual(steps(w.events).slice(0, 2), ['start', 'decide']);
+  assert.equal(w.inputs[0].input.hour, 1);
+  assert.equal(out.count('prState'), 1);
+});
+
 function checkpointAt(phase, extra = {}) {
   return {
     workflowRunId: 'run-1',

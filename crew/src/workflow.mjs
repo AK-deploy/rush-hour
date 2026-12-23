@@ -22,11 +22,12 @@ import { writeJsonAtomic, writeReportData } from './report-data.mjs';
 const BEFORE_FILE = 'replay-before.json';
 const INSIDE_SRC = /^(app\/)?src\//;
 
-const num = (n) => Number(n ?? 0).toLocaleString('en-US');
+// Whole numbers only: a line written for people never shows 48,545.4 reads.
+const num = (n) => Math.round(Number(n ?? 0)).toLocaleString('en-US');
 const stateFile = (name) => path.join(cfg.stateDir, name);
 export const checkpointPath = () => stateFile('checkpoint.json');
 const slug = (text) => String(text).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).join('-');
-const firstLine = (text) => String(text).split('\n').find((line) => line.trim() !== '') ?? 'no message';
+export const firstLine = (text) => String(text).split('\n').find((line) => line.trim() !== '') ?? 'no message';
 
 // ---- the outside world -------------------------------------------------------------------------
 
@@ -78,6 +79,9 @@ export function fixBrief({ page, pageRow, example, rule }) {
       'plus the matching @@index line in src/prisma/schema.prisma.',
     '- Add or update a jest test in src/tests for what you change.',
     '- Keep functions small.',
+    '- Seven tests in src/tests/services/auth.service.test.ts need a live database and fail in a clean checkout. ' +
+      'They are not yours to fix: do not run the whole suite as your closing check.',
+    '- Run only the tests for what you changed, for example `npx jest src/tests/services/article.service.test.ts`.',
     '- Never run a command that takes longer than 60 seconds and never start a server.',
     '- Finish by saying in two sentences what you changed and why it reads less.',
   ].join('\n');
@@ -168,8 +172,9 @@ export async function fixStep(ctx, deps) {
     resume: ctx.session,
     name: `${ctx.branch.replaceAll('/', '-')}-try${n}`,
   });
-  const attempt = { n, kind, tirionOk: result.ok, what: result.finalText ?? '' };
-  const text = result.ok ? `try ${n} (${kind}): Tirion finished in ${num(result.seconds)}s` : `try ${n} (${kind}): Tirion did not finish`;
+  const attempt = { n, kind, what: result.finalText ?? '' };
+  // Tirion's own verdict does not decide: the files it changed and the replay do.
+  const text = result.ok ? `try ${n} (${kind}): Tirion finished in ${num(result.seconds)}s` : `try ${n} (${kind}): Tirion stopped early, measuring what it changed`;
   await note(deps, ctx, 'fix', `${ctx.page}: ${text}`, { n, kind, ok: result.ok, session: result.sessionId ?? null });
   return { ...ctx, tree, session: result.sessionId ?? ctx.session, tries: [...ctx.tries, attempt] };
 }
@@ -198,7 +203,6 @@ async function candidateVerdict(ctx, deps) {
 }
 
 async function judge(ctx, deps) {
-  if (!ctx.tries.at(-1).tirionOk) return failed('no-change', 'Tirion did not finish its work.');
   const { dir } = ctx.tree;
   await deps.commitAll({ cwd: dir, message: `Rush Hour: fewer reads for ${ctx.page}` });
   const problem = filesProblem(await deps.changedFiles({ cwd: dir }));
@@ -302,6 +306,8 @@ function decisionData(ctx, { outcome, reason }) {
     outcome,
     reason,
     what: outcome === 'needs-you' ? reason : (ctx.tries.at(-1)?.what ?? ''),
+    // Tirion's own words, kept apart so a page that waits for SonarQube can still say what it changed.
+    change: ctx.tries.at(-1)?.what ?? '',
     readsBefore: compare?.readsBefore ?? ctx.pageRow.reads,
     readsAfter: compare?.readsAfter ?? null,
     recordsBefore: compare?.recordsBefore ?? ctx.pageRow.records,
@@ -315,11 +321,53 @@ function decisionData(ctx, { outcome, reason }) {
 
 const DECISION_TEXT = { merged: 'merged', 'needs-you': 'waiting for you', 'thrown-away': 'thrown away' };
 
+export function decisionLine(page, { outcome, reason }) {
+  const detail = reason ? `, ${reason}` : '';
+  return `${page}: ${DECISION_TEXT[outcome]}${detail}`;
+}
+
+// `decision` stays in the context so the night can keep a waiting pull request and look at it again.
 export async function decideStep(ctx, deps) {
   const decided = await DECIDERS[chooseOutcome(ctx)](ctx, deps);
-  const detail = decided.reason ? `, ${decided.reason}` : '';
-  await note(deps, ctx, 'decide', `${ctx.page}: ${DECISION_TEXT[decided.outcome]}${detail}`, decisionData(ctx, decided));
-  return { ...ctx, outcome: decided.outcome };
+  const decision = decisionData(ctx, decided);
+  await note(deps, ctx, 'decide', decisionLine(ctx.page, decided), decision);
+  return { ...ctx, outcome: decided.outcome, decision };
+}
+
+// ---- a pull request that was left waiting ------------------------------------------------------
+
+// The next replay must measure the app with the merged change in it, so the old measurement goes.
+async function landed(deps) {
+  await deps.syncMain();
+  await deps.migrate({ appDir: cfg.appDir, databaseUrl: pgUrl(cfg.dbName) });
+  await fs.rm(stateFile(BEFORE_FILE), { force: true });
+  return { outcome: 'merged', reason: null };
+}
+
+async function byGate(item, gate, deps) {
+  if (gate.status === 'passed') {
+    await deps.mergePr({ number: item.pr });
+    return landed(deps);
+  }
+  if (gate.status !== 'failed') return null;
+  const reason = `SonarQube failed the pull request: ${conditionsText(gate.conditions)}.`;
+  await deps.closePr({ number: item.pr, comment: `Closed by the Rush Hour crew: ${reason}` });
+  return { outcome: 'thrown-away', reason };
+}
+
+// Looks again at one waiting pull request. Returns the decision, or null when it still waits.
+// Every call is safe to repeat: a pull request merged by a killed run is found MERGED next time.
+export async function recheckPr(item, deps) {
+  const state = await deps.prState({ number: item.pr });
+  if (state === 'MERGED') return landed(deps);
+  if (state === 'CLOSED') return { outcome: 'thrown-away', reason: 'closed by a person' };
+  return byGate(item, await deps.gateFor({ pr: item.pr }), deps);
+}
+
+// The numbers are those the decide step recorded, so the report shows the page as Fixed or Thrown away.
+export function settledData(item, { outcome, reason }) {
+  const data = item.data ?? {};
+  return { ...data, outcome, reason, what: data.change ?? data.what ?? '', pr: item.pr, prUrl: item.prUrl };
 }
 
 // The report is a record, not part of the work: when it cannot be saved this says why and the caller
