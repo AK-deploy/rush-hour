@@ -190,7 +190,7 @@ h2 {
 .lane svg {
   display: block;
   width: 100%;
-  height: auto;
+  height: 150px;
   overflow: visible;
 }
 
@@ -428,6 +428,8 @@ details.log summary {
   .rush { padding: 20px 16px 14px; border-radius: 18px; }
   .lane, .axis { grid-template-columns: 1fr; gap: 0; }
   .lane-label { display: flex; align-items: baseline; gap: 10px; margin-top: 12px; }
+  .lane svg { height: 104px; }
+  .car { display: none; }
   .row { grid-template-columns: 1fr; gap: 14px; padding: 18px 0; }
   .needs .row, .gone .row { grid-template-columns: 1fr; }
   .act { justify-self: start; }
@@ -522,7 +524,8 @@ function cars(count, seconds) {
 }
 
 function lane({ kind, name, reads, peak, total, extra, traffic }) {
-  const svg = el('svg', { viewBox: `0 0 ${ROAD.width} ${ROAD.height}`, role: 'img', 'aria-label': `${name}: ${whole.format(total)} database reads in the hour` },
+  // the drawing stretches sideways to fit, and keeps its height, so the road stays readable on a phone
+  const svg = el('svg', { viewBox: `0 0 ${ROAD.width} ${ROAD.height}`, preserveAspectRatio: 'none', role: 'img', 'aria-label': `${name}: ${whole.format(total)} database reads in the hour` },
     el('path', { svg: true, class: 'ribbon', d: ribbonPath(reads, peak) }),
     el('path', { svg: true, class: 'paint', d: `M0,${ROAD.height / 2} H${ROAD.width}` }),
     ...cars(traffic.count, traffic.seconds));
