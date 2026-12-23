@@ -66,6 +66,21 @@ const buildFindAllQuery = (query: any, id: number | undefined) => {
   return queries;
 };
 
+// The mapper only reads ids from these relations, so select just the id and
+// skip the relation count (it forced a join over every user).
+export const articleListInclude = {
+  tagList: { select: { name: true } },
+  author: {
+    select: {
+      username: true,
+      bio: true,
+      image: true,
+      followedBy: { select: { id: true } },
+    },
+  },
+  favoritedBy: { select: { id: true } },
+};
+
 export const getArticles = async (query: any, id?: number) => {
   const andQueries = buildFindAllQuery(query, id);
   const articlesCount = await prisma.article.count({
@@ -81,27 +96,7 @@ export const getArticles = async (query: any, id?: number) => {
     },
     skip: Number(query.offset) || 0,
     take: Number(query.limit) || 10,
-    include: {
-      tagList: {
-        select: {
-          name: true,
-        },
-      },
-      author: {
-        select: {
-          username: true,
-          bio: true,
-          image: true,
-          followedBy: true,
-        },
-      },
-      favoritedBy: true,
-      _count: {
-        select: {
-          favoritedBy: true,
-        },
-      },
-    },
+    include: articleListInclude,
   });
 
   return {
@@ -130,27 +125,7 @@ export const getFeed = async (offset: number, limit: number, id: number) => {
     },
     skip: offset || 0,
     take: limit || 10,
-    include: {
-      tagList: {
-        select: {
-          name: true,
-        },
-      },
-      author: {
-        select: {
-          username: true,
-          bio: true,
-          image: true,
-          followedBy: true,
-        },
-      },
-      favoritedBy: true,
-      _count: {
-        select: {
-          favoritedBy: true,
-        },
-      },
-    },
+    include: articleListInclude,
   });
 
   return {
