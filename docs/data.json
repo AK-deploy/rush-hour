@@ -1,8 +1,8 @@
 {
   "startedAt": "2026-12-23T15:39:00.862Z",
-  "updatedAt": "2026-12-23T16:58:11.263Z",
+  "updatedAt": "2026-12-23T17:01:42.162Z",
   "state": "running",
-  "summary": "No fixes were merged; Tag page reads went from 2184543 to 2110531 (3% less) and Author's articles reads went from 426190 to 381256 (11% less), both of which were thrown away. Five items remain open because SonarQube gave no answer in 4 minutes.",
+  "summary": "No fixes were merged, but Tag page reads went from 2184543 to 2110531 (3% less) and Author's articles reads went from 426190 to 381256 (11% less), both rejected. Article list, Your feed, Comments, Liked articles, and Article are still waiting because SonarQube gave no answer in 4 minutes.",
   "hours": [
     {
       "hour": 1,
@@ -328,7 +328,7 @@
     },
     {
       "minute": 18,
-      "reads": 163593
+      "reads": 164577
     },
     {
       "minute": 19,
@@ -340,15 +340,15 @@
     },
     {
       "minute": 21,
-      "reads": 322754
+      "reads": 322098
     },
     {
       "minute": 22,
-      "reads": 81330
+      "reads": 81986
     },
     {
       "minute": 23,
-      "reads": 187636
+      "reads": 187964
     },
     {
       "minute": 24,
@@ -360,7 +360,7 @@
     },
     {
       "minute": 26,
-      "reads": 403728
+      "reads": 404056
     },
     {
       "minute": 27,
@@ -368,15 +368,15 @@
     },
     {
       "minute": 28,
-      "reads": 354892
+      "reads": 354564
     },
     {
       "minute": 29,
-      "reads": 141553
+      "reads": 140241
     },
     {
       "minute": 30,
-      "reads": 191699
+      "reads": 192027
     },
     {
       "minute": 31,
@@ -384,11 +384,11 @@
     },
     {
       "minute": 32,
-      "reads": 225085
+      "reads": 225741
     },
     {
       "minute": 33,
-      "reads": 174547
+      "reads": 175203
     },
     {
       "minute": 34,
@@ -396,7 +396,7 @@
     },
     {
       "minute": 35,
-      "reads": 186917
+      "reads": 185933
     },
     {
       "minute": 36,
@@ -404,7 +404,7 @@
     },
     {
       "minute": 37,
-      "reads": 231584
+      "reads": 231912
     },
     {
       "minute": 38,
@@ -412,7 +412,7 @@
     },
     {
       "minute": 39,
-      "reads": 264729
+      "reads": 264401
     },
     {
       "minute": 40,
@@ -420,7 +420,7 @@
     },
     {
       "minute": 41,
-      "reads": 153102
+      "reads": 152774
     },
     {
       "minute": 42,
@@ -432,7 +432,7 @@
     },
     {
       "minute": 44,
-      "reads": 39528
+      "reads": 39856
     },
     {
       "minute": 45,
@@ -497,9 +497,9 @@
   ],
   "totals": {
     "readsBefore": 6406663,
-    "readsNow": 6401745,
+    "readsNow": 6402401,
     "recordsBefore": 2561473,
-    "recordsNow": 2561475,
+    "recordsNow": 2561474,
     "merged": 0,
     "thrownAway": 2,
     "needsYou": 5
@@ -592,21 +592,6 @@
     }
   ],
   "log": [
-    {
-      "at": "2026-12-23T15:41:37.341Z",
-      "step": "replay",
-      "text": "Hour 1: 300 requests, 6,406,663 reads, 2,561,473 records"
-    },
-    {
-      "at": "2026-12-23T15:41:55.273Z",
-      "step": "find",
-      "text": "Tag page: 48,545 reads a visit. It has the highest database reads cost per visit among all available pages."
-    },
-    {
-      "at": "2026-12-23T15:42:45.316Z",
-      "step": "fix",
-      "text": "Tag page: try 1 (first): Tirion stopped early, measuring what it changed"
-    },
     {
       "at": "2026-12-23T15:42:45.582Z",
       "step": "check",
@@ -891,6 +876,21 @@
       "at": "2026-12-23T16:58:11.256Z",
       "step": "report",
       "text": "Article: report written"
+    },
+    {
+      "at": "2026-12-23T17:01:42.139Z",
+      "step": "replay",
+      "text": "Hour 1: 300 requests, 6,402,401 reads, 2,561,474 records"
+    },
+    {
+      "at": "2026-12-23T17:01:42.152Z",
+      "step": "find",
+      "text": "Hour 1: nothing left worth fixing"
+    },
+    {
+      "at": "2026-12-23T17:01:42.156Z",
+      "step": "report",
+      "text": "Hour 1: report written"
     }
   ]
 }
