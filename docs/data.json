@@ -1,14 +1,14 @@
 {
   "startedAt": "2026-12-23T15:39:00.862Z",
-  "updatedAt": "2026-12-23T16:13:13.277Z",
+  "updatedAt": "2026-12-23T16:22:11.336Z",
   "state": "running",
-  "summary": "No fixes were merged, and the Tag page was thrown away after its reads went from 2184543 to 2110531 (3% less). Both Your feed and Article list are waiting because SonarQube gave no answer in 4 minutes.",
+  "summary": "No fixes were merged and Tag page and Author's articles were thrown away after their reads were less by 3% and 11% respectively. Article list and Your feed are still waiting because SonarQube gave no answer in 4 minutes for both.",
   "hours": [
     {
       "hour": 1,
       "seed": 1,
       "startedAt": "2026-12-23T15:39:00.870Z",
-      "pagesChecked": 3
+      "pagesChecked": 4
     }
   ],
   "rushBefore": [
@@ -304,7 +304,7 @@
     },
     {
       "minute": 12,
-      "reads": 32934
+      "reads": 33590
     },
     {
       "minute": 13,
@@ -312,7 +312,7 @@
     },
     {
       "minute": 14,
-      "reads": 79383
+      "reads": 79055
     },
     {
       "minute": 15,
@@ -320,11 +320,11 @@
     },
     {
       "minute": 16,
-      "reads": 192896
+      "reads": 193224
     },
     {
       "minute": 17,
-      "reads": 138779
+      "reads": 139107
     },
     {
       "minute": 18,
@@ -332,7 +332,7 @@
     },
     {
       "minute": 19,
-      "reads": 260356
+      "reads": 260028
     },
     {
       "minute": 20,
@@ -360,23 +360,23 @@
     },
     {
       "minute": 26,
-      "reads": 404056
+      "reads": 402744
     },
     {
       "minute": 27,
-      "reads": 172923
+      "reads": 173579
     },
     {
       "minute": 28,
-      "reads": 354892
+      "reads": 354236
     },
     {
       "minute": 29,
-      "reads": 141553
+      "reads": 140897
     },
     {
       "minute": 30,
-      "reads": 192027
+      "reads": 191371
     },
     {
       "minute": 31,
@@ -388,27 +388,27 @@
     },
     {
       "minute": 33,
-      "reads": 175203
+      "reads": 174547
     },
     {
       "minute": 34,
-      "reads": 334852
+      "reads": 334196
     },
     {
       "minute": 35,
-      "reads": 186917
+      "reads": 186261
     },
     {
       "minute": 36,
-      "reads": 233057
+      "reads": 231745
     },
     {
       "minute": 37,
-      "reads": 231912
+      "reads": 231256
     },
     {
       "minute": 38,
-      "reads": 111122
+      "reads": 110138
     },
     {
       "minute": 39,
@@ -420,11 +420,11 @@
     },
     {
       "minute": 41,
-      "reads": 153430
+      "reads": 152774
     },
     {
       "minute": 42,
-      "reads": 61691
+      "reads": 61035
     },
     {
       "minute": 43,
@@ -432,7 +432,7 @@
     },
     {
       "minute": 44,
-      "reads": 39856
+      "reads": 39200
     },
     {
       "minute": 45,
@@ -444,7 +444,7 @@
     },
     {
       "minute": 47,
-      "reads": 91937
+      "reads": 91281
     },
     {
       "minute": 48,
@@ -456,15 +456,15 @@
     },
     {
       "minute": 50,
-      "reads": 38745
+      "reads": 38089
     },
     {
       "minute": 51,
-      "reads": 43603
+      "reads": 43275
     },
     {
       "minute": 52,
-      "reads": 22943
+      "reads": 22287
     },
     {
       "minute": 53,
@@ -497,11 +497,11 @@
   ],
   "totals": {
     "readsBefore": 6406663,
-    "readsNow": 6404697,
+    "readsNow": 6393545,
     "recordsBefore": 2561473,
-    "recordsNow": 2561472,
+    "recordsNow": 2561478,
     "merged": 0,
-    "thrownAway": 1,
+    "thrownAway": 2,
     "needsYou": 2
   },
   "fixes": [],
@@ -516,6 +516,17 @@
       "pr": null,
       "prUrl": null,
       "at": "2026-12-23T15:46:43.359Z"
+    },
+    {
+      "page": "Author's articles",
+      "reason": "Author's articles reads went from 426190 to 381256 (11% less), not enough.",
+      "readsBefore": 426190,
+      "readsAfter": 381256,
+      "recordsBefore": 8414,
+      "recordsAfter": 4421,
+      "pr": null,
+      "prUrl": null,
+      "at": "2026-12-23T16:22:11.331Z"
     }
   ],
   "needsYou": [
@@ -684,6 +695,46 @@
       "at": "2026-12-23T16:13:13.274Z",
       "step": "report",
       "text": "Your feed: report written"
+    },
+    {
+      "at": "2026-12-23T16:17:55.972Z",
+      "step": "replay",
+      "text": "Hour 1: 300 requests, 6,393,545 reads, 2,561,478 records"
+    },
+    {
+      "at": "2026-12-23T16:18:04.444Z",
+      "step": "find",
+      "text": "Author's articles: 12,915 reads a visit. This page has the highest database read cost per visit among all unoptimized pages."
+    },
+    {
+      "at": "2026-12-23T16:19:01.711Z",
+      "step": "fix",
+      "text": "Author's articles: try 1 (first): Tirion stopped early, measuring what it changed"
+    },
+    {
+      "at": "2026-12-23T16:19:01.990Z",
+      "step": "check",
+      "text": "Author's articles: Tirion changed no files."
+    },
+    {
+      "at": "2026-12-23T16:20:06.858Z",
+      "step": "fix",
+      "text": "Author's articles: try 2 (retry): Tirion finished in 62s"
+    },
+    {
+      "at": "2026-12-23T16:22:11.183Z",
+      "step": "check",
+      "text": "Author's articles: 426,190 reads -> 381,256, all 300 answers the same"
+    },
+    {
+      "at": "2026-12-23T16:22:11.331Z",
+      "step": "decide",
+      "text": "Author's articles: thrown away, Author's articles reads went from 426190 to 381256 (11% less), not enough."
+    },
+    {
+      "at": "2026-12-23T16:22:11.334Z",
+      "step": "report",
+      "text": "Author's articles: report written"
     }
   ]
 }

@@ -26,3 +26,11 @@
 2026-12-23 21:43:13  gate      Your feed: SonarQube says no-answer
 2026-12-23 21:43:13  decide    Your feed: waiting for you, SonarQube gave no answer in 4 minutes, so the pull request stays open.
 2026-12-23 21:43:13  report    Your feed: report written
+2026-12-23 21:47:55  replay    Hour 1: 300 requests, 6,393,545 reads, 2,561,478 records
+2026-12-23 21:48:04  find      Author's articles: 12,915 reads a visit. This page has the highest database read cost per visit among all unoptimized pages.
+2026-12-23 21:49:01  fix       Author's articles: try 1 (first): Tirion stopped early, measuring what it changed
+2026-12-23 21:49:01  check     Author's articles: Tirion changed no files.
+2026-12-23 21:50:06  fix       Author's articles: try 2 (retry): Tirion finished in 62s
+2026-12-23 21:52:11  check     Author's articles: 426,190 reads -> 381,256, all 300 answers the same
+2026-12-23 21:52:11  decide    Author's articles: thrown away, Author's articles reads went from 426190 to 381256 (11% less), not enough.
+2026-12-23 21:52:11  report    Author's articles: report written
