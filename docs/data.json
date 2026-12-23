@@ -1,8 +1,8 @@
 {
   "startedAt": "2026-12-23T15:39:00.862Z",
-  "updatedAt": "2026-12-23T17:36:27.344Z",
+  "updatedAt": "2026-12-23T17:56:42.460Z",
   "state": "running",
-  "summary": "No fixes were merged, and while Tag page reads dropped from 2184543 to 2110531 (3% less) and Author's articles reads dropped from 426190 to 381256 (11% less), these were not enough. Seven pull requests are waiting because SonarQube gave no answer in 4 minutes.",
+  "summary": "No fixes were merged, but Tag page was discarded due to reads dropping from 2184543 to 2110531 (3% less), and Author's articles was also thrown away (426190 to 381256, 11% less). Seven items are waiting because SonarQube gave no answer in 4 minutes, keeping their pull requests open.",
   "hours": [
     {
       "hour": 1,
@@ -20,6 +20,12 @@
       "hour": 3,
       "seed": 3,
       "startedAt": "2026-12-23T17:34:05.682Z",
+      "pagesChecked": 0
+    },
+    {
+      "hour": 4,
+      "seed": 4,
+      "startedAt": "2026-12-23T17:54:05.710Z",
       "pagesChecked": 0
     }
   ],
@@ -272,7 +278,7 @@
     },
     {
       "minute": 1,
-      "reads": 0
+      "reads": 15807
     },
     {
       "minute": 2,
@@ -284,207 +290,207 @@
     },
     {
       "minute": 4,
-      "reads": 0
+      "reads": 22943
     },
     {
       "minute": 5,
-      "reads": 0
+      "reads": 12833
     },
     {
       "minute": 6,
-      "reads": 21306
+      "reads": 76920
     },
     {
       "minute": 7,
-      "reads": 21
+      "reads": 43918
     },
     {
       "minute": 8,
-      "reads": 61692
+      "reads": 50248
     },
     {
       "minute": 9,
-      "reads": 95345
+      "reads": 4058
     },
     {
       "minute": 10,
-      "reads": 0
+      "reads": 25669
     },
     {
       "minute": 11,
-      "reads": 111302
+      "reads": 4405
     },
     {
       "minute": 12,
-      "reads": 60887
+      "reads": 10494
     },
     {
       "minute": 13,
-      "reads": 47686
+      "reads": 47010
     },
     {
       "minute": 14,
-      "reads": 216598
+      "reads": 112613
     },
     {
       "minute": 15,
-      "reads": 156667
+      "reads": 69275
     },
     {
       "minute": 16,
-      "reads": 59394
+      "reads": 68978
     },
     {
       "minute": 17,
-      "reads": 123375
+      "reads": 100220
     },
     {
       "minute": 18,
-      "reads": 180564
+      "reads": 199418
     },
     {
       "minute": 19,
-      "reads": 107540
+      "reads": 141913
     },
     {
       "minute": 20,
-      "reads": 169398
+      "reads": 124334
     },
     {
       "minute": 21,
-      "reads": 49463
+      "reads": 40596
     },
     {
       "minute": 22,
-      "reads": 31081
+      "reads": 246085
     },
     {
       "minute": 23,
-      "reads": 268695
+      "reads": 137836
     },
     {
       "minute": 24,
-      "reads": 145424
+      "reads": 284220
     },
     {
       "minute": 25,
-      "reads": 259034
+      "reads": 307150
     },
     {
       "minute": 26,
-      "reads": 345428
+      "reads": 169342
     },
     {
       "minute": 27,
-      "reads": 200274
+      "reads": 208735
     },
     {
       "minute": 28,
-      "reads": 145611
+      "reads": 258103
     },
     {
       "minute": 29,
-      "reads": 316411
+      "reads": 285345
     },
     {
       "minute": 30,
-      "reads": 307090
+      "reads": 336118
     },
     {
       "minute": 31,
-      "reads": 295150
+      "reads": 323114
     },
     {
       "minute": 32,
-      "reads": 201594
+      "reads": 113403
     },
     {
       "minute": 33,
-      "reads": 291853
+      "reads": 97494
     },
     {
       "minute": 34,
-      "reads": 195288
+      "reads": 227692
     },
     {
       "minute": 35,
-      "reads": 246197
+      "reads": 252243
     },
     {
       "minute": 36,
-      "reads": 125479
+      "reads": 159180
     },
     {
       "minute": 37,
-      "reads": 151884
+      "reads": 216055
     },
     {
       "minute": 38,
-      "reads": 228685
+      "reads": 162660
     },
     {
       "minute": 39,
-      "reads": 194541
+      "reads": 134413
     },
     {
       "minute": 40,
-      "reads": 234798
+      "reads": 166910
     },
     {
       "minute": 41,
-      "reads": 90614
+      "reads": 176080
     },
     {
       "minute": 42,
-      "reads": 51176
+      "reads": 187139
     },
     {
       "minute": 43,
-      "reads": 121587
+      "reads": 114207
     },
     {
       "minute": 44,
-      "reads": 65571
-    },
-    {
-      "minute": 45,
-      "reads": 73737
-    },
-    {
-      "minute": 46,
-      "reads": 85409
-    },
-    {
-      "minute": 47,
-      "reads": 58717
-    },
-    {
-      "minute": 48,
-      "reads": 0
-    },
-    {
-      "minute": 49,
-      "reads": 68827
-    },
-    {
-      "minute": 50,
-      "reads": 0
-    },
-    {
-      "minute": 51,
       "reads": 60799
     },
     {
+      "minute": 45,
+      "reads": 22943
+    },
+    {
+      "minute": 46,
+      "reads": 180795
+    },
+    {
+      "minute": 47,
+      "reads": 90472
+    },
+    {
+      "minute": 48,
+      "reads": 83787
+    },
+    {
+      "minute": 49,
+      "reads": 48587
+    },
+    {
+      "minute": 50,
+      "reads": 4059
+    },
+    {
+      "minute": 51,
+      "reads": 1781
+    },
+    {
       "minute": 52,
-      "reads": 0
+      "reads": 8118
     },
     {
       "minute": 53,
-      "reads": 23873
+      "reads": 13115
     },
     {
       "minute": 54,
-      "reads": 0
+      "reads": 36057
     },
     {
       "minute": 55,
@@ -509,9 +515,9 @@
   ],
   "totals": {
     "readsBefore": 6406663,
-    "readsNow": 6346065,
+    "readsNow": 6285689,
     "recordsBefore": 2561473,
-    "recordsNow": 2196915,
+    "recordsNow": 2287163,
     "merged": 0,
     "thrownAway": 2,
     "needsYou": 7
@@ -628,31 +634,6 @@
     }
   ],
   "log": [
-    {
-      "at": "2026-12-23T16:22:11.334Z",
-      "step": "report",
-      "text": "Author's articles: report written"
-    },
-    {
-      "at": "2026-12-23T16:25:25.003Z",
-      "step": "replay",
-      "text": "Hour 1: 300 requests, 6,403,383 reads, 2,561,474 records"
-    },
-    {
-      "at": "2026-12-23T16:25:31.193Z",
-      "step": "find",
-      "text": "Comments: 11,574 reads a visit. It currently has the highest database read cost per visit."
-    },
-    {
-      "at": "2026-12-23T16:26:23.793Z",
-      "step": "fix",
-      "text": "Comments: try 1 (first): Tirion finished in 49s"
-    },
-    {
-      "at": "2026-12-23T16:28:45.237Z",
-      "step": "check",
-      "text": "Comments: 451,393 reads -> 241,606, all 300 answers the same"
-    },
     {
       "at": "2026-12-23T16:29:52.839Z",
       "step": "fix",
@@ -927,6 +908,31 @@
       "at": "2026-12-23T17:36:27.338Z",
       "step": "report",
       "text": "Hour 3: report written"
+    },
+    {
+      "at": "2026-12-23T17:36:46.128Z",
+      "step": "rest",
+      "text": "Hour 3 has nothing left to fix; resting until the next hour"
+    },
+    {
+      "at": "2026-12-23T17:54:05.710Z",
+      "step": "hour",
+      "text": "Hour 4 begins (seed 4)"
+    },
+    {
+      "at": "2026-12-23T17:56:42.444Z",
+      "step": "replay",
+      "text": "Hour 4: 300 requests, 6,285,689 reads, 2,287,163 records"
+    },
+    {
+      "at": "2026-12-23T17:56:42.451Z",
+      "step": "find",
+      "text": "Hour 4: nothing left worth fixing"
+    },
+    {
+      "at": "2026-12-23T17:56:42.453Z",
+      "step": "report",
+      "text": "Hour 4: report written"
     }
   ]
 }

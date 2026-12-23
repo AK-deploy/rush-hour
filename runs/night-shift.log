@@ -93,3 +93,8 @@
 2026-12-23 23:06:27  replay    Hour 3: 300 requests, 6,346,065 reads, 2,196,915 records
 2026-12-23 23:06:27  find      Hour 3: nothing left worth fixing
 2026-12-23 23:06:27  report    Hour 3: report written
+2026-12-23 23:06:46  rest      Hour 3 has nothing left to fix; resting until the next hour
+2026-12-23 23:24:05  hour      Hour 4 begins (seed 4)
+2026-12-23 23:26:42  replay    Hour 4: 300 requests, 6,285,689 reads, 2,287,163 records
+2026-12-23 23:26:42  find      Hour 4: nothing left worth fixing
+2026-12-23 23:26:42  report    Hour 4: report written
