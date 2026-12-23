@@ -1,6 +1,8 @@
 import authorMapper from './author.mapper';
 
-const articleMapper = (article: any, id?: number) => ({
+export type FavoriteStats = { count: number; favorited: boolean };
+
+const articleMapper = (article: any, id?: number, stats?: FavoriteStats) => ({
   slug: article.slug,
   title: article.title,
   description: article.description,
@@ -8,8 +10,8 @@ const articleMapper = (article: any, id?: number) => ({
   tagList: article.tagList.map((tag: any) => tag.name),
   createdAt: article.createdAt,
   updatedAt: article.updatedAt,
-  favorited: article.favoritedBy.some((item: any) => item.id === id),
-  favoritesCount: article.favoritedBy.length,
+  favorited: stats ? stats.favorited : article.favoritedBy.some((item: any) => item.id === id),
+  favoritesCount: stats ? stats.count : article.favoritedBy.length,
   author: authorMapper(article.author, id),
 });
 
