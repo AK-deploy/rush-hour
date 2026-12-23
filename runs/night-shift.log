@@ -63,3 +63,15 @@
 2026-12-23 22:31:42  replay    Hour 1: 300 requests, 6,402,401 reads, 2,561,474 records
 2026-12-23 22:31:42  find      Hour 1: nothing left worth fixing
 2026-12-23 22:31:42  report    Hour 1: report written
+2026-12-23 22:32:01  rest      Hour 1 has nothing left to fix; resting until the next hour
+2026-12-23 22:32:01  hour      Hour 2 begins (seed 2)
+2026-12-23 22:34:24  replay    Hour 2: 300 requests, 6,305,544 reads, 2,403,838 records
+2026-12-23 22:34:29  find      Tag page: 48,373 reads a visit. The Tag page has the highest database read cost per visit compared to the Author's articles page.
+2026-12-23 22:35:45  fix       Tag page: try 1 (first): Tirion finished in 73s
+2026-12-23 22:37:39  check     Tag page: 2,176,764 reads -> 2,104,193, all 300 answers the same
+2026-12-23 22:42:14  fix       Tag page: try 2 (retry): Tirion stopped early, measuring what it changed
+2026-12-23 22:43:39  check     Tag page: 2,176,764 reads -> 1,060,897, all 300 answers the same
+2026-12-23 22:43:46  propose   Tag page: pull request #7
+2026-12-23 22:47:54  gate      Tag page: SonarQube says no-answer
+2026-12-23 22:47:54  decide    Tag page: waiting for you, SonarQube gave no answer in 4 minutes, so the pull request stays open.
+2026-12-23 22:47:54  report    Tag page: report written
