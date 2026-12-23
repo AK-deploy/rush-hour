@@ -168,7 +168,9 @@ export const createArticle = async (article: any, id: number) => {
   }
 
   if (!description) {
-    throw new HttpException(422, { errors: { description: ["can't be blank"] } });
+    throw new HttpException(422, {
+      errors: { description: ["can't be blank"] },
+    });
   }
 
   if (!body) {
@@ -413,61 +415,59 @@ export const deleteArticle = async (slug: string, id: number) => {
   });
 };
 
-export const getCommentsByArticle = async (slug: string, id?: number) => {
-  const queries = [];
+const commentAuthorSelect = (id?: number) => ({
+  id: true,
+  demo: true,
+  username: true,
+  bio: true,
+  image: true,
+  followedBy: id ? { where: { id }, select: { id: true } } : false,
+});
 
-  queries.push({
-    author: {
-      demo: true,
+const findArticleComments = (articleId: number, id?: number) =>
+  prisma.comment.findMany({
+    where: { articleId },
+    orderBy: { id: 'asc' },
+    select: {
+      id: true,
+      createdAt: true,
+      updatedAt: true,
+      body: true,
+      author: { select: commentAuthorSelect(id) as any },
     },
   });
 
-  if (id) {
-    queries.push({
-      author: {
-        id,
-      },
-    });
+const isVisibleComment = (comment: any, id?: number) =>
+  comment.author.demo || (!!id && comment.author.id === id);
+
+const toCommentResponse = (comment: any, id?: number) => ({
+  id: comment.id,
+  createdAt: comment.createdAt,
+  updatedAt: comment.updatedAt,
+  body: comment.body,
+  author: {
+    username: comment.author.username,
+    bio: comment.author.bio,
+    image: comment.author.image,
+    following: !!id && (comment.author.followedBy || []).length > 0,
+  },
+});
+
+export const getCommentsByArticle = async (slug: string, id?: number) => {
+  const article = await prisma.article.findUnique({
+    where: { slug },
+    select: { id: true },
+  });
+
+  if (!article) {
+    return undefined;
   }
 
-  const comments = await prisma.article.findUnique({
-    where: {
-      slug,
-    },
-    include: {
-      comments: {
-        where: {
-          OR: queries,
-        },
-        select: {
-          id: true,
-          createdAt: true,
-          updatedAt: true,
-          body: true,
-          author: {
-            select: {
-              username: true,
-              bio: true,
-              image: true,
-              followedBy: true,
-            },
-          },
-        },
-      },
-    },
-  });
+  const comments: any[] = await findArticleComments(article.id, id);
 
-  const result = comments?.comments.map((comment: any) => ({
-    ...comment,
-    author: {
-      username: comment.author.username,
-      bio: comment.author.bio,
-      image: comment.author.image,
-      following: comment.author.followedBy.some((follow: any) => follow.id === id),
-    },
-  }));
-
-  return result;
+  return comments
+    .filter((comment) => isVisibleComment(comment, id))
+    .map((comment) => toCommentResponse(comment, id));
 };
 
 export const addComment = async (body: string, slug: string, id: number) => {
@@ -519,7 +519,9 @@ export const addComment = async (body: string, slug: string, id: number) => {
       username: comment.author.username,
       bio: comment.author.bio,
       image: comment.author.image,
-      following: comment.author.followedBy.some((follow: any) => follow.id === id),
+      following: comment.author.followedBy.some(
+        (follow: any) => follow.id === id
+      ),
     },
   };
 };
@@ -598,7 +600,9 @@ export const favoriteArticle = async (slugPayload: string, id: number) => {
     ...article,
     author: profileMapper(article.author, id),
     tagList: article?.tagList.map((tag: Tag) => tag.name),
-    favorited: article.favoritedBy.some((favorited: any) => favorited.id === id),
+    favorited: article.favoritedBy.some(
+      (favorited: any) => favorited.id === id
+    ),
     favoritesCount: _count?.favoritedBy,
   };
 
@@ -644,7 +648,9 @@ export const unfavoriteArticle = async (slugPayload: string, id: number) => {
     ...article,
     author: profileMapper(article.author, id),
     tagList: article?.tagList.map((tag: Tag) => tag.name),
-    favorited: article.favoritedBy.some((favorited: any) => favorited.id === id),
+    favorited: article.favoritedBy.some(
+      (favorited: any) => favorited.id === id
+    ),
     favoritesCount: _count?.favoritedBy,
   };
 
