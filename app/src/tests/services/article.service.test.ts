@@ -2,6 +2,7 @@ import prismaMock from '../prisma-mock';
 import {
   deleteComment,
   favoriteArticle,
+  getArticles,
   unfavoriteArticle,
 } from '../../app/routes/article/article.service';
 
@@ -18,6 +19,44 @@ describe('ArticleService', () => {
 
       // Then
       expect(deleteComment(id, idUser)).rejects.toThrowError();
+    });
+  });
+
+  describe('getArticles', () => {
+    test('should read only ids of favoriters/followers and skip the favorites count', async () => {
+      // Given
+      const createdAt = new Date();
+      const row = {
+        slug: 'a',
+        title: 't',
+        description: 'd',
+        body: 'b',
+        createdAt,
+        updatedAt: createdAt,
+        tagList: [{ name: 'tag19' }],
+        favoritedBy: [{ id: 1 }, { id: 2 }],
+        author: { username: 'u', bio: null, image: null, followedBy: [{ id: 2 }] },
+      };
+
+      // When
+      // @ts-ignore
+      prismaMock.article.count.mockResolvedValue(1);
+      // @ts-ignore
+      prismaMock.article.findMany.mockResolvedValue([row]);
+      const result = await getArticles({ tag: 'tag19', limit: '10' }, 2);
+
+      // Then
+      const args: any = prismaMock.article.findMany.mock.calls[0][0];
+      expect(args.include._count).toBeUndefined();
+      expect(args.include.favoritedBy).toEqual({ select: { id: true } });
+      expect(args.include.author.select.followedBy).toEqual({ select: { id: true } });
+      expect(result.articlesCount).toBe(1);
+      expect(result.articles[0]).toMatchObject({
+        tagList: ['tag19'],
+        favorited: true,
+        favoritesCount: 2,
+        author: { username: 'u', following: true },
+      });
     });
   });
 
