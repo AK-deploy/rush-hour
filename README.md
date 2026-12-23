@@ -5,7 +5,7 @@ page that makes the database do the most work, and gets it fixed. A fix is merge
 answer is still the same and SonarQube passes it. Anything else is thrown away, and the morning
 report says so.
 
-**Morning report:** https://ak-deploy.github.io/rush-hour/ · **Run log:** [`runs/night-shift.log`](runs/night-shift.log)
+**Demo video (2 min):** https://youtu.be/_-sSgga5IgQ · **Morning report:** https://ak-deploy.github.io/rush-hour/ · **Run log:** [`runs/night-shift.log`](runs/night-shift.log)
 
 Built with **Tirion**, runs on **Omega**, gated by **SonarQube**, for the WeMakeDevs Night Shift hackathon.
 
