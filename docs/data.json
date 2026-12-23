@@ -1,8 +1,8 @@
 {
   "startedAt": "2026-12-23T15:39:00.862Z",
-  "updatedAt": "2026-12-23T19:56:40.412Z",
+  "updatedAt": "2026-12-23T20:16:14.312Z",
   "state": "running",
-  "summary": "No fixes were merged; two tries were thrown away: Tag page (reads went from 2184543 to 2110531, 3% less) and Author's articles (reads went from 426190 to 381256, 11% less). Seven items are waiting for you because SonarQube gave no answer in 4 minutes.",
+  "summary": "No fixes were merged, and attempts on Tag page (reads went from 2184543 to 2110531, 3% less) and Author's articles (reads went from 426190 to 381256, 11% less) were discarded as insufficient. Seven total pull requests are waiting for you, all because SonarQube gave no answer in 4 minutes.",
   "hours": [
     {
       "hour": 1,
@@ -62,6 +62,12 @@
       "hour": 10,
       "seed": 10,
       "startedAt": "2026-12-23T19:54:11.988Z",
+      "pagesChecked": 0
+    },
+    {
+      "hour": 11,
+      "seed": 11,
+      "startedAt": "2026-12-23T20:14:12.012Z",
       "pagesChecked": 0
     }
   ],
@@ -322,7 +328,7 @@
     },
     {
       "minute": 3,
-      "reads": 42950
+      "reads": 43606
     },
     {
       "minute": 4,
@@ -334,199 +340,199 @@
     },
     {
       "minute": 6,
-      "reads": 22943
+      "reads": 12836
     },
     {
       "minute": 7,
-      "reads": 6440
+      "reads": 108590
     },
     {
       "minute": 8,
-      "reads": 0
+      "reads": 27002
     },
     {
       "minute": 9,
-      "reads": 19274
+      "reads": 104132
     },
     {
       "minute": 10,
-      "reads": 12449
+      "reads": 106399
     },
     {
       "minute": 11,
-      "reads": 88832
+      "reads": 10648
     },
     {
       "minute": 12,
-      "reads": 0
+      "reads": 67549
     },
     {
       "minute": 13,
-      "reads": 17304
+      "reads": 63486
     },
     {
       "minute": 14,
-      "reads": 23326
+      "reads": 78995
     },
     {
       "minute": 15,
-      "reads": 27546
+      "reads": 4407
     },
     {
       "minute": 16,
-      "reads": 151773
+      "reads": 143609
     },
     {
       "minute": 17,
-      "reads": 153532
+      "reads": 232470
     },
     {
       "minute": 18,
-      "reads": 184965
+      "reads": 103731
     },
     {
       "minute": 19,
-      "reads": 168210
+      "reads": 173722
     },
     {
       "minute": 20,
-      "reads": 240005
+      "reads": 114555
     },
     {
       "minute": 21,
-      "reads": 301041
+      "reads": 259155
     },
     {
       "minute": 22,
-      "reads": 120996
+      "reads": 161539
     },
     {
       "minute": 23,
-      "reads": 211372
+      "reads": 332081
     },
     {
       "minute": 24,
-      "reads": 346101
+      "reads": 356606
     },
     {
       "minute": 25,
-      "reads": 376426
+      "reads": 107706
     },
     {
       "minute": 26,
-      "reads": 253794
+      "reads": 282889
     },
     {
       "minute": 27,
-      "reads": 358141
+      "reads": 164351
     },
     {
       "minute": 28,
-      "reads": 130556
+      "reads": 180142
     },
     {
       "minute": 29,
-      "reads": 169873
+      "reads": 178962
     },
     {
       "minute": 30,
-      "reads": 315697
+      "reads": 145331
     },
     {
       "minute": 31,
-      "reads": 118993
+      "reads": 223871
     },
     {
       "minute": 32,
-      "reads": 274124
+      "reads": 227566
     },
     {
       "minute": 33,
-      "reads": 256685
+      "reads": 98150
     },
     {
       "minute": 34,
-      "reads": 227942
+      "reads": 282868
     },
     {
       "minute": 35,
-      "reads": 198315
+      "reads": 189962
     },
     {
       "minute": 36,
-      "reads": 179632
+      "reads": 181106
     },
     {
       "minute": 37,
-      "reads": 96401
+      "reads": 214451
     },
     {
       "minute": 38,
-      "reads": 59649
+      "reads": 211030
     },
     {
       "minute": 39,
-      "reads": 98841
+      "reads": 135873
     },
     {
       "minute": 40,
-      "reads": 173242
+      "reads": 90284
     },
     {
       "minute": 41,
-      "reads": 143787
+      "reads": 188965
     },
     {
       "minute": 42,
-      "reads": 149642
+      "reads": 117051
     },
     {
       "minute": 43,
-      "reads": 96551
+      "reads": 67453
     },
     {
       "minute": 44,
-      "reads": 4080
+      "reads": 78362
     },
     {
       "minute": 45,
-      "reads": 49456
+      "reads": 83477
     },
     {
       "minute": 46,
-      "reads": 85355
+      "reads": 40113
     },
     {
       "minute": 47,
-      "reads": 91286
+      "reads": 39835
     },
     {
       "minute": 48,
-      "reads": 26455
+      "reads": 91308
     },
     {
       "minute": 49,
-      "reads": 12833
+      "reads": 0
     },
     {
       "minute": 50,
-      "reads": 12833
+      "reads": 103255
     },
     {
       "minute": 51,
-      "reads": 89489
+      "reads": 27349
     },
     {
       "minute": 52,
-      "reads": 22943
+      "reads": 907
     },
     {
       "minute": 53,
-      "reads": 63080
+      "reads": 0
     },
     {
       "minute": 54,
-      "reads": 0
+      "reads": 66056
     },
     {
       "minute": 55,
@@ -551,9 +557,9 @@
   ],
   "totals": {
     "readsBefore": 6406663,
-    "readsNow": 6275160,
+    "readsNow": 6323791,
     "recordsBefore": 2561473,
-    "recordsNow": 2821082,
+    "recordsNow": 3017930,
     "merged": 0,
     "thrownAway": 2,
     "needsYou": 7
@@ -670,31 +676,6 @@
     }
   ],
   "log": [
-    {
-      "at": "2026-12-23T17:12:14.149Z",
-      "step": "fix",
-      "text": "Tag page: try 2 (retry): Tirion stopped early, measuring what it changed"
-    },
-    {
-      "at": "2026-12-23T17:13:39.863Z",
-      "step": "check",
-      "text": "Tag page: 2,176,764 reads -> 1,060,897, all 300 answers the same"
-    },
-    {
-      "at": "2026-12-23T17:13:46.505Z",
-      "step": "propose",
-      "text": "Tag page: pull request #7"
-    },
-    {
-      "at": "2026-12-23T17:17:54.754Z",
-      "step": "gate",
-      "text": "Tag page: SonarQube says no-answer"
-    },
-    {
-      "at": "2026-12-23T17:17:54.917Z",
-      "step": "decide",
-      "text": "Tag page: waiting for you, SonarQube gave no answer in 4 minutes, so the pull request stays open."
-    },
     {
       "at": "2026-12-23T17:17:54.922Z",
       "step": "report",
@@ -969,6 +950,31 @@
       "at": "2026-12-23T19:56:40.407Z",
       "step": "report",
       "text": "Hour 10: report written"
+    },
+    {
+      "at": "2026-12-23T19:57:12.167Z",
+      "step": "rest",
+      "text": "Hour 10 has nothing left to fix; resting until the next hour"
+    },
+    {
+      "at": "2026-12-23T20:14:12.012Z",
+      "step": "hour",
+      "text": "Hour 11 begins (seed 11)"
+    },
+    {
+      "at": "2026-12-23T20:16:14.290Z",
+      "step": "replay",
+      "text": "Hour 11: 300 requests, 6,323,791 reads, 3,017,930 records"
+    },
+    {
+      "at": "2026-12-23T20:16:14.304Z",
+      "step": "find",
+      "text": "Hour 11: nothing left worth fixing"
+    },
+    {
+      "at": "2026-12-23T20:16:14.307Z",
+      "step": "report",
+      "text": "Hour 11: report written"
     }
   ]
 }
