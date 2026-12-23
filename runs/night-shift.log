@@ -34,3 +34,13 @@
 2026-12-23 21:52:11  check     Author's articles: 426,190 reads -> 381,256, all 300 answers the same
 2026-12-23 21:52:11  decide    Author's articles: thrown away, Author's articles reads went from 426190 to 381256 (11% less), not enough.
 2026-12-23 21:52:11  report    Author's articles: report written
+2026-12-23 21:55:25  replay    Hour 1: 300 requests, 6,403,383 reads, 2,561,474 records
+2026-12-23 21:55:31  find      Comments: 11,574 reads a visit. It currently has the highest database read cost per visit.
+2026-12-23 21:56:23  fix       Comments: try 1 (first): Tirion finished in 49s
+2026-12-23 21:58:45  check     Comments: 451,393 reads -> 241,606, all 300 answers the same
+2026-12-23 21:59:52  fix       Comments: try 2 (retry): Tirion finished in 65s
+2026-12-23 22:00:53  check     Comments: 451,393 reads -> 68,055, all 300 answers the same
+2026-12-23 22:01:02  propose   Comments: pull request #4
+2026-12-23 22:05:06  gate      Comments: SonarQube says no-answer
+2026-12-23 22:05:07  decide    Comments: waiting for you, SonarQube gave no answer in 4 minutes, so the pull request stays open.
+2026-12-23 22:05:07  report    Comments: report written
