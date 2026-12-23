@@ -2,10 +2,57 @@ import prismaMock from '../prisma-mock';
 import {
   deleteComment,
   favoriteArticle,
+  getArticles,
+  getFeed,
   unfavoriteArticle,
 } from '../../app/routes/article/article.service';
 
 describe('ArticleService', () => {
+  describe('article lists', () => {
+    const article = {
+      slug: 's',
+      title: 't',
+      description: 'd',
+      body: 'b',
+      createdAt: new Date(0),
+      updatedAt: new Date(0),
+      tagList: [{ name: 'x' }],
+      favoritedBy: [{ id: 1 }, { id: 2 }],
+      author: { username: 'a', bio: null, image: null, followedBy: [{ id: 1 }] },
+    };
+
+    test('getArticles selects only ids and no _count aggregate', async () => {
+      // @ts-ignore
+      prismaMock.article.count.mockResolvedValue(1);
+      // @ts-ignore
+      prismaMock.article.findMany.mockResolvedValue([article]);
+
+      const result = await getArticles({ author: 'a', limit: '10' }, 1);
+
+      const args: any = prismaMock.article.findMany.mock.calls[0][0];
+      expect(args.include._count).toBeUndefined();
+      expect(args.include.favoritedBy).toEqual({ select: { id: true } });
+      expect(args.include.author.select.followedBy).toEqual({ select: { id: true } });
+      expect(result.articles[0].favorited).toBe(true);
+      expect(result.articles[0].favoritesCount).toBe(2);
+      expect(result.articles[0].author.following).toBe(true);
+    });
+
+    test('getFeed selects only ids and no _count aggregate', async () => {
+      // @ts-ignore
+      prismaMock.article.count.mockResolvedValue(1);
+      // @ts-ignore
+      prismaMock.article.findMany.mockResolvedValue([article]);
+
+      const result = await getFeed(0, 10, 3);
+
+      const args: any = prismaMock.article.findMany.mock.calls[0][0];
+      expect(args.include._count).toBeUndefined();
+      expect(result.articles[0].favorited).toBe(false);
+      expect(result.articles[0].favoritesCount).toBe(2);
+    });
+  });
+
   describe('deleteComment', () => {
     test('should throw an error ', () => {
       // Given
