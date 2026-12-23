@@ -66,6 +66,33 @@ const buildFindAllQuery = (query: any, id: number | undefined) => {
   return queries;
 };
 
+// Only the viewer's own favorite/follow rows are needed to build the response;
+// loading every related user made list pages read far more than necessary.
+const viewerRows = (id: number | undefined) =>
+  id ? { where: { id }, select: { id: true } } : false;
+
+export const buildListInclude = (id: number | undefined) => ({
+  tagList: {
+    select: {
+      name: true,
+    },
+  },
+  author: {
+    select: {
+      username: true,
+      bio: true,
+      image: true,
+      followedBy: viewerRows(id),
+    },
+  },
+  favoritedBy: viewerRows(id),
+  _count: {
+    select: {
+      favoritedBy: true,
+    },
+  },
+});
+
 export const getArticles = async (query: any, id?: number) => {
   const andQueries = buildFindAllQuery(query, id);
   const articlesCount = await prisma.article.count({
@@ -81,27 +108,7 @@ export const getArticles = async (query: any, id?: number) => {
     },
     skip: Number(query.offset) || 0,
     take: Number(query.limit) || 10,
-    include: {
-      tagList: {
-        select: {
-          name: true,
-        },
-      },
-      author: {
-        select: {
-          username: true,
-          bio: true,
-          image: true,
-          followedBy: true,
-        },
-      },
-      favoritedBy: true,
-      _count: {
-        select: {
-          favoritedBy: true,
-        },
-      },
-    },
+    include: buildListInclude(id),
   });
 
   return {
@@ -130,27 +137,7 @@ export const getFeed = async (offset: number, limit: number, id: number) => {
     },
     skip: offset || 0,
     take: limit || 10,
-    include: {
-      tagList: {
-        select: {
-          name: true,
-        },
-      },
-      author: {
-        select: {
-          username: true,
-          bio: true,
-          image: true,
-          followedBy: true,
-        },
-      },
-      favoritedBy: true,
-      _count: {
-        select: {
-          favoritedBy: true,
-        },
-      },
-    },
+    include: buildListInclude(id),
   });
 
   return {
