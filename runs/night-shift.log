@@ -75,3 +75,13 @@
 2026-12-23 22:47:54  gate      Tag page: SonarQube says no-answer
 2026-12-23 22:47:54  decide    Tag page: waiting for you, SonarQube gave no answer in 4 minutes, so the pull request stays open.
 2026-12-23 22:47:54  report    Tag page: report written
+2026-12-23 22:51:18  replay    Hour 2: 300 requests, 6,305,216 reads, 2,403,839 records
+2026-12-23 22:51:22  find      Author's articles: 12,833 reads a visit. It is the only unsettled page and it has the highest database read cost per visit.
+2026-12-23 22:52:22  fix       Author's articles: try 1 (first): Tirion finished in 57s
+2026-12-23 22:54:28  check     Author's articles: 320,827 reads -> 287,250, all 300 answers the same
+2026-12-23 22:55:13  fix       Author's articles: try 2 (retry): Tirion finished in 42s
+2026-12-23 22:57:07  check     Author's articles: 320,827 reads -> 1,731, all 300 answers the same
+2026-12-23 22:57:14  propose   Author's articles: pull request #8
+2026-12-23 23:01:19  gate      Author's articles: SonarQube says no-answer
+2026-12-23 23:01:19  decide    Author's articles: waiting for you, SonarQube gave no answer in 4 minutes, so the pull request stays open.
+2026-12-23 23:01:19  report    Author's articles: report written
