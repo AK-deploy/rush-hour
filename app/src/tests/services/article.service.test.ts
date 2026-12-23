@@ -32,10 +32,26 @@ describe('ArticleService', () => {
       const args: any = prismaMock.article.findMany.mock.calls[0][0];
       expect(args.include._count).toBeUndefined();
       expect(args.include.favoritedBy).toEqual({ select: { id: true } });
-      expect(args.include.author.select.followedBy).toEqual({ select: { id: true } });
+      expect(args.include.author.select.followedBy).toEqual({
+        where: { id: 1 },
+        select: { id: true },
+      });
       expect(result.articles[0].favorited).toBe(true);
       expect(result.articles[0].favoritesCount).toBe(2);
       expect(result.articles[0].author.following).toBe(true);
+    });
+
+    test('getArticles skips the followedBy lookup for signed-out readers', async () => {
+      // @ts-ignore
+      prismaMock.article.count.mockResolvedValue(1);
+      // @ts-ignore
+      prismaMock.article.findMany.mockResolvedValue([{ ...article, author: { username: 'a' } }]);
+
+      const result = await getArticles({ author: 'a' });
+
+      const args: any = prismaMock.article.findMany.mock.calls[0][0];
+      expect(args.include.author.select.followedBy).toBeUndefined();
+      expect(result.articles[0].author.following).toBe(false);
     });
 
     test('getFeed selects only ids and no _count aggregate', async () => {
@@ -48,6 +64,7 @@ describe('ArticleService', () => {
 
       const args: any = prismaMock.article.findMany.mock.calls[0][0];
       expect(args.include._count).toBeUndefined();
+      expect(args.include.author.select.followedBy.where).toEqual({ id: 3 });
       expect(result.articles[0].favorited).toBe(false);
       expect(result.articles[0].favoritesCount).toBe(2);
     });
