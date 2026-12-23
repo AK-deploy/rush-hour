@@ -23,33 +23,37 @@ describe('ArticleService', () => {
   });
 
   describe('getArticles', () => {
-    test('should read only ids of favoriters/followers and skip the favorites count', async () => {
-      // Given
-      const createdAt = new Date();
-      const row = {
-        slug: 'a',
-        title: 't',
-        description: 'd',
-        body: 'b',
-        createdAt,
-        updatedAt: createdAt,
-        tagList: [{ name: 'tag19' }],
-        favoritedBy: [{ id: 1 }, { id: 2 }],
-        author: { username: 'u', bio: null, image: null, followedBy: [{ id: 2 }] },
-      };
+    const createdAt = new Date();
+    const row = {
+      id: 7,
+      slug: 'a',
+      title: 't',
+      description: 'd',
+      body: 'b',
+      createdAt,
+      updatedAt: createdAt,
+      tagList: [{ name: 'tag19' }],
+      author: { username: 'u', bio: null, image: null, followedBy: [{ id: 2 }] },
+    };
 
+    test('should aggregate favorites in one query and limit followers to the reader', async () => {
       // When
       // @ts-ignore
       prismaMock.article.count.mockResolvedValue(1);
       // @ts-ignore
       prismaMock.article.findMany.mockResolvedValue([row]);
+      // @ts-ignore
+      prismaMock.$queryRaw.mockResolvedValue([{ articleId: 7, count: 2, mine: 1 }]);
       const result = await getArticles({ tag: 'tag19', limit: '10' }, 2);
 
       // Then
       const args: any = prismaMock.article.findMany.mock.calls[0][0];
       expect(args.include._count).toBeUndefined();
-      expect(args.include.favoritedBy).toEqual({ select: { id: true } });
-      expect(args.include.author.select.followedBy).toEqual({ select: { id: true } });
+      expect(args.include.favoritedBy).toBeUndefined();
+      expect(args.include.author.select.followedBy).toEqual({
+        where: { id: 2 },
+        select: { id: true },
+      });
       expect(result.articlesCount).toBe(1);
       expect(result.articles[0]).toMatchObject({
         tagList: ['tag19'],
@@ -57,6 +61,39 @@ describe('ArticleService', () => {
         favoritesCount: 2,
         author: { username: 'u', following: true },
       });
+    });
+
+    test('should not load followers for signed-out readers and default to zero favorites', async () => {
+      // When
+      // @ts-ignore
+      prismaMock.article.count.mockResolvedValue(1);
+      // @ts-ignore
+      prismaMock.article.findMany.mockResolvedValue([{ ...row, author: { ...row.author, followedBy: undefined } }]);
+      // @ts-ignore
+      prismaMock.$queryRaw.mockResolvedValue([]);
+      const result = await getArticles({ tag: 'tag19' });
+
+      // Then
+      const args: any = prismaMock.article.findMany.mock.calls[0][0];
+      expect(args.include.author.select.followedBy).toBe(false);
+      expect(result.articles[0]).toMatchObject({
+        favorited: false,
+        favoritesCount: 0,
+        author: { following: false },
+      });
+    });
+
+    test('should skip the favorites query when there are no articles', async () => {
+      // When
+      // @ts-ignore
+      prismaMock.article.count.mockResolvedValue(0);
+      // @ts-ignore
+      prismaMock.article.findMany.mockResolvedValue([]);
+      const result = await getArticles({ tag: 'none' });
+
+      // Then
+      expect(result).toEqual({ articles: [], articlesCount: 0 });
+      expect(prismaMock.$queryRaw).not.toHaveBeenCalled();
     });
   });
 
