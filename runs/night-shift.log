@@ -154,3 +154,5 @@
 2026-12-24 03:06:21  replay    Hour 15: 300 requests, 6,398,341 reads, 2,335,408 records
 2026-12-24 03:06:21  find      Hour 15: nothing left worth fixing
 2026-12-24 03:06:21  report    Hour 15: report written
+2026-12-24 03:06:51  rest      Hour 15 has nothing left to fix; resting until the next hour
+2026-12-24 03:09:28  finish    The night is over: the time is up
