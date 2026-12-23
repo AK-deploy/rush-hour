@@ -10,3 +10,13 @@
 2026-12-23 20:57:27  gate      Tag page: SonarQube says no-answer
 2026-12-23 20:57:28  decide    Tag page: waiting for you, SonarQube gave no answer in 2 minutes, so the pull request stays open.
 2026-12-23 20:57:28  report    Tag page: report written
+2026-12-23 21:00:15  replay    Hour 1: 300 requests, 6,403,711 reads, 2,561,472 records
+2026-12-23 21:00:22  find      Article list: 29,512 reads a visit. It has the highest database read cost per visit at 29512.3 reads.
+2026-12-23 21:01:13  fix       Article list: try 1 (first): Tirion finished in 48s
+2026-12-23 21:01:55  start     The night starts (pid 70505), running for 0.6 hours
+2026-12-23 21:01:55  resume    Hour 1: carrying on from step check
+2026-12-23 21:03:29  check     Article list: 2,656,103 reads -> 2,293,928, all 300 answers the same
+2026-12-23 21:05:33  fix       Article list: try 2 (retry): Tirion finished in 121s
+2026-12-23 21:05:33  check     Article list: Tirion changed files outside src/: crew/CONTRACT.md, crew/src/report-data.mjs, crew/test/report-data.test.mjs, docs/index.html, runs/build/h-needs-you.prompt.md.
+2026-12-23 21:05:33  decide    Article list: thrown away, Tirion changed files outside src/: crew/CONTRACT.md, crew/src/report-data.mjs, crew/test/report-data.test.mjs, docs/index.html, runs/build/h-needs-you.prompt.md.
+2026-12-23 21:05:33  report    Article list: report written

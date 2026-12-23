@@ -1,14 +1,14 @@
 {
   "startedAt": "2026-12-23T15:17:46.606Z",
-  "updatedAt": "2026-12-23T15:27:28.078Z",
+  "updatedAt": "2026-12-23T15:35:33.837Z",
   "state": "running",
-  "summary": "Nothing was merged or thrown away overnight. The Tag page pull request remains open because SonarQube gave no answer in 2 minutes.",
+  "summary": "No fixes were merged; the Article list was thrown away following changes outside `src/`. The Tag page pull request remains open because SonarQube provided no answer in 2 minutes.",
   "hours": [
     {
       "hour": 1,
       "seed": 1,
       "startedAt": "2026-12-23T15:17:46.611Z",
-      "pagesChecked": 1
+      "pagesChecked": 2
     }
   ],
   "rushBefore": [
@@ -300,7 +300,7 @@
     },
     {
       "minute": 11,
-      "reads": 87206
+      "reads": 86878
     },
     {
       "minute": 12,
@@ -332,7 +332,7 @@
     },
     {
       "minute": 19,
-      "reads": 261668
+      "reads": 261012
     },
     {
       "minute": 20,
@@ -352,15 +352,15 @@
     },
     {
       "minute": 24,
-      "reads": 222179
+      "reads": 221195
     },
     {
       "minute": 25,
-      "reads": 221869
+      "reads": 221213
     },
     {
       "minute": 26,
-      "reads": 404712
+      "reads": 404056
     },
     {
       "minute": 27,
@@ -388,11 +388,11 @@
     },
     {
       "minute": 33,
-      "reads": 175203
+      "reads": 174547
     },
     {
       "minute": 34,
-      "reads": 334852
+      "reads": 333868
     },
     {
       "minute": 35,
@@ -400,7 +400,7 @@
     },
     {
       "minute": 36,
-      "reads": 233057
+      "reads": 232729
     },
     {
       "minute": 37,
@@ -412,7 +412,7 @@
     },
     {
       "minute": 39,
-      "reads": 265057
+      "reads": 264399
     },
     {
       "minute": 40,
@@ -420,7 +420,7 @@
     },
     {
       "minute": 41,
-      "reads": 153430
+      "reads": 152774
     },
     {
       "minute": 42,
@@ -432,7 +432,7 @@
     },
     {
       "minute": 44,
-      "reads": 39856
+      "reads": 39200
     },
     {
       "minute": 45,
@@ -444,7 +444,7 @@
     },
     {
       "minute": 47,
-      "reads": 91937
+      "reads": 91281
     },
     {
       "minute": 48,
@@ -497,15 +497,25 @@
   ],
   "totals": {
     "readsBefore": 6411585,
-    "readsNow": 6411585,
+    "readsNow": 6403711,
     "recordsBefore": 2561470,
-    "recordsNow": 2561470,
+    "recordsNow": 2561472,
     "merged": 0,
-    "thrownAway": 0,
+    "thrownAway": 1,
     "needsYou": 1
   },
   "fixes": [],
-  "thrownAway": [],
+  "thrownAway": [
+    {
+      "page": "Article list",
+      "reason": "Tirion changed files outside src/: crew/CONTRACT.md, crew/src/report-data.mjs, crew/test/report-data.test.mjs, docs/index.html, runs/build/h-needs-you.prompt.md.",
+      "readsBefore": 2656103,
+      "readsAfter": null,
+      "pr": null,
+      "prUrl": null,
+      "at": "2026-12-23T15:35:33.823Z"
+    }
+  ],
   "needsYou": [
     {
       "page": "Tag page",
@@ -574,6 +584,56 @@
       "at": "2026-12-23T15:27:28.075Z",
       "step": "report",
       "text": "Tag page: report written"
+    },
+    {
+      "at": "2026-12-23T15:30:15.598Z",
+      "step": "replay",
+      "text": "Hour 1: 300 requests, 6,403,711 reads, 2,561,472 records"
+    },
+    {
+      "at": "2026-12-23T15:30:22.262Z",
+      "step": "find",
+      "text": "Article list: 29,512 reads a visit. It has the highest database read cost per visit at 29512.3 reads."
+    },
+    {
+      "at": "2026-12-23T15:31:13.617Z",
+      "step": "fix",
+      "text": "Article list: try 1 (first): Tirion finished in 48s"
+    },
+    {
+      "at": "2026-12-23T15:31:55.705Z",
+      "step": "start",
+      "text": "The night starts (pid 70505), running for 0.6 hours"
+    },
+    {
+      "at": "2026-12-23T15:31:55.719Z",
+      "step": "resume",
+      "text": "Hour 1: carrying on from step check"
+    },
+    {
+      "at": "2026-12-23T15:33:29.200Z",
+      "step": "check",
+      "text": "Article list: 2,656,103 reads -> 2,293,928, all 300 answers the same"
+    },
+    {
+      "at": "2026-12-23T15:35:33.564Z",
+      "step": "fix",
+      "text": "Article list: try 2 (retry): Tirion finished in 121s"
+    },
+    {
+      "at": "2026-12-23T15:35:33.748Z",
+      "step": "check",
+      "text": "Article list: Tirion changed files outside src/: crew/CONTRACT.md, crew/src/report-data.mjs, crew/test/report-data.test.mjs, docs/index.html, runs/build/h-needs-you.prompt.md."
+    },
+    {
+      "at": "2026-12-23T15:35:33.823Z",
+      "step": "decide",
+      "text": "Article list: thrown away, Tirion changed files outside src/: crew/CONTRACT.md, crew/src/report-data.mjs, crew/test/report-data.test.mjs, docs/index.html, runs/build/h-needs-you.prompt.md."
+    },
+    {
+      "at": "2026-12-23T15:35:33.829Z",
+      "step": "report",
+      "text": "Article list: report written"
     }
   ]
 }
