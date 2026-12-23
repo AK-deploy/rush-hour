@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rush Hour: the morning report</title>
+<meta name="description" content="What the Rush Hour night crew fixed, threw away and left for you.">
+<link rel="preload" href="fonts/overpass-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face {
+  font-family: Overpass;
+  src: url(fonts/overpass-latin.woff2) format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#f1f5f3, #10161a);
+  --surface: light-dark(#ffffff, #182128);
+  --ink: light-dark(#162027, #eef3f1);
+  --ink-2: light-dark(#4d5c66, #aab7be);
+  --ink-3: light-dark(#75838c, #7b8992);
+  --line: light-dark(#dde5e1, #27343c);
+  --sign: light-dark(#0a6b50, #14825f);
+  --on-sign: #ffffff;
+  --jam: light-dark(#d8452f, #ee6a55);
+  --go: light-dark(#0f8a62, #35b88a);
+  --wait: light-dark(#c98700, #e6ac2e);
+  --wait-soft: light-dark(#fbecc6, #46370f);
+  --paint: light-dark(#fffdf4, #10161a);
+  --car: light-dark(#162027, #eef3f1);
+  --focus: light-dark(#1463d8, #7ab1ff);
+}
+
+/* ?theme=light or ?theme=dark pins the look, whatever the device prefers */
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 17px/1.5 Overpass, "Helvetica Neue", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; }
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.page {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 28px 28px 72px;
+}
+
+/* the top line: who this is and how the night stands */
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.sign {
+  display: inline-block;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--sign);
+  text-decoration: none;
+}
+
+.sign span {
+  display: block;
+  padding: 5px 16px 2px;
+  border: 2px solid var(--on-sign);
+  border-radius: 9px;
+  color: var(--on-sign);
+  font-weight: 800;
+  font-size: 19px;
+  letter-spacing: 0.01em;
+}
+
+.state {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ink-3);
+}
+
+.state.running .dot {
+  background: var(--go);
+  animation: breathe 1.8s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--go) 22%, transparent); }
+}
+
+/* the one sentence */
+.night {
+  margin: 56px 0 36px;
+}
+
+.night h1 {
+  margin: 0;
+  max-width: 17ch;
+  font-size: clamp(34px, 6.4vw, 66px);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+.night p {
+  margin: 20px 0 0;
+  max-width: 58ch;
+  color: var(--ink-2);
+  font-size: 19px;
+}
+
+/* the road: the busy hour drawn twice */
+.rush {
+  padding: 26px 28px 20px;
+  border-radius: 22px;
+  background: var(--surface);
+}
+
+.rush-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+}
+
+.hint {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 15px;
+}
+
+.roads { position: relative; }
+
+.lane {
+  display: grid;
+  grid-template-columns: 132px 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.lane-label b {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.lane-label span {
+  display: block;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+.lane svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.before .ribbon { fill: var(--jam); }
+.now .ribbon { fill: var(--go); }
+.paint { fill: none; stroke: var(--paint); stroke-width: 2; stroke-dasharray: 9 13; opacity: 0.75; }
+.car { fill: var(--car); }
+
+.axis {
+  display: grid;
+  grid-template-columns: 132px 1fr;
+  gap: 8px;
+  margin-top: 2px;
+  color: var(--ink-3);
+  font-size: 14px;
+}
+
+.axis ol {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding: 8px 0 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.probe {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1.5px solid var(--ink);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.probe.on { opacity: 1; }
+
+.probe output {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  transform: translateY(-50%);
+  min-width: 176px;
+  padding: 10px 14px 8px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 15px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.probe.flip output { left: auto; right: 12px; }
+.probe output b { display: block; font-weight: 700; }
+.probe output i { display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 3px; font-style: normal; }
+.probe .k-before { background: var(--jam); }
+.probe .k-now { background: var(--go); }
+
+/* lists: needs you, fixed, thrown away */
+.block { margin-top: 44px; }
+
+.block > h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.count {
+  color: var(--ink-3);
+  font-weight: 400;
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.1fr) auto;
+  align-items: center;
+  gap: 10px 32px;
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+}
+
+.row h3 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.row .what {
+  margin: 3px 0 0;
+  color: var(--ink-2);
+  font-size: 16px;
+}
+
+.proof {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 8px 0 0;
+  padding: 0;
+  color: var(--ink-2);
+  font-size: 15px;
+  list-style: none;
+}
+
+.proof li::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 5px;
+  margin: 0 8px 3px 2px;
+  border-left: 2px solid var(--go);
+  border-bottom: 2px solid var(--go);
+  transform: rotate(-45deg);
+}
+
+.meter { margin: 0; font-size: 15px; }
+
+.meter figcaption {
+  margin-bottom: 8px;
+  color: var(--ink-2);
+}
+
+.meter figcaption b {
+  margin-right: 6px;
+  color: var(--ink);
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.meter dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0;
+}
+
+.meter dt { height: 10px; }
+
+.meter dt i {
+  display: block;
+  width: max(var(--w), 4px);
+  height: 100%;
+  border-radius: 5px;
+}
+
+.meter .was i { background: var(--jam); }
+.meter .is i { background: var(--go); }
+.meter dd { margin: 0; text-align: right; }
+.meter dd small { color: var(--ink-3); font-size: inherit; }
+
+.act {
+  display: inline-block;
+  padding: 9px 16px 6px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.act:hover { border-color: var(--ink); }
+
+.needs .row { grid-template-columns: minmax(0, 1fr) auto; }
+.needs .act { border-color: var(--wait); background: var(--wait-soft); }
+.gone .row { grid-template-columns: minmax(0, 1fr) auto; }
+.gone .why { color: var(--ink-2); }
+
+.empty {
+  margin: 0;
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+}
+
+/* the log stays folded until someone wants it */
+details.log { margin-top: 44px; border-top: 1px solid var(--line); }
+
+details.log summary {
+  padding: 18px 0;
+  font-size: 19px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.log ol {
+  margin: 0 0 8px;
+  padding: 0;
+  font-size: 15px;
+  list-style: none;
+}
+
+.log li {
+  display: grid;
+  grid-template-columns: 76px 84px 1fr;
+  gap: 12px;
+  padding: 5px 0;
+  color: var(--ink-2);
+}
+
+.log time { color: var(--ink-3); }
+.log b { font-weight: 600; color: var(--ink); }
+.log .plug { color: var(--ink); background: var(--wait-soft); border-radius: 6px; padding-inline: 8px; margin-inline: -8px; }
+
+.foot {
+  margin-top: 56px;
+  color: var(--ink-3);
+  font-size: 15px;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  body { font-size: 16px; }
+  .page { padding: 18px 18px 56px; }
+  .night { margin: 36px 0 26px; }
+  .night p { font-size: 17px; }
+  .rush { padding: 20px 16px 14px; border-radius: 18px; }
+  .lane, .axis { grid-template-columns: 1fr; gap: 0; }
+  .lane-label { display: flex; align-items: baseline; gap: 10px; margin-top: 12px; }
+  .row { grid-template-columns: 1fr; gap: 14px; padding: 18px 0; }
+  .needs .row, .gone .row { grid-template-columns: 1fr; }
+  .act { justify-self: start; }
+  .log li { grid-template-columns: 64px 1fr; }
+  .log li b { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .state.running .dot { animation: none; }
+  .car { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <a class="sign" href="https://github.com/AK-deploy/rush-hour"><span>Rush Hour</span></a>
+    <p class="state" id="state"><span class="dot"></span><span id="state-text">Loading the night</span></p>
+  </header>
+
+  <main id="main">
+    <section class="night">
+      <h1 id="headline">Reading last night's log</h1>
+      <p id="note"></p>
+    </section>
+  </main>
+
+  <p class="foot">Made-up people, made-up traffic, on a copy of a sample app. Every number here comes from
+    <a href="https://github.com/AK-deploy/rush-hour/blob/main/runs/night-shift.log">the crew's own log</a>.</p>
+</div>
+
+<script>
+'use strict';
+
+const SVG = 'http://www.w3.org/2000/svg';
+const ASKED = new URLSearchParams(location.search);
+const DATA_URL = ASKED.get('data') || 'data.json';
+if (['light', 'dark'].includes(ASKED.get('theme'))) document.documentElement.dataset.theme = ASKED.get('theme');
+const whole = new Intl.NumberFormat('en');
+const short = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
+
+// Builds an element. Text always goes in as text, never as HTML, because some of it is written by a model.
+function el(tag, attrs = {}, ...kids) {
+  const node = tag === 'svg' || attrs.svg ? document.createElementNS(SVG, tag) : document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs)) {
+    if (key !== 'svg' && value !== undefined && value !== null) node.setAttribute(key, value);
+  }
+  node.append(...kids.filter((kid) => kid !== null && kid !== undefined && kid !== ''));
+  return node;
+}
+
+const plural = (n, one, many) => `${whole.format(n)} ${n === 1 ? one : many}`;
+const clock = (iso) => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+const drop = (before, after) => (before > 0 ? Math.round((1 - after / before) * 100) : 0);
+
+// ---- the road ---------------------------------------------------------------------------------
+
+const ROAD = { width: 1000, height: 150, min: 2.5, max: 70 };
+
+// A smooth closed shape around the centre line: how thick the road is at each minute.
+function ribbonPath(reads, peak) {
+  const half = reads.map((value) => ROAD.min + (ROAD.max - ROAD.min) * (peak ? value / peak : 0));
+  const x = (i) => (i / (reads.length - 1)) * ROAD.width;
+  const mid = ROAD.height / 2;
+  const edge = (sign, order) => order.map((i) => [x(i), mid + sign * half[i]]);
+  const indexes = reads.map((_, i) => i);
+  const top = edge(-1, indexes);
+  const bottom = edge(1, [...indexes].reverse());
+  return `${curve(top, 'M')} ${curve(bottom, 'L')} Z`;
+}
+
+// Draws a gentle curve through the points, so a spike reads as a bulge and not as a saw tooth.
+function curve(points, start) {
+  let path = `${start}${points[0][0].toFixed(1)},${points[0][1].toFixed(1)}`;
+  for (let i = 1; i < points.length; i += 1) {
+    const [px, py] = points[i - 1];
+    const [cx, cy] = points[i];
+    const bend = (cx - px) / 2;
+    path += ` C${(px + bend).toFixed(1)},${py.toFixed(1)} ${(cx - bend).toFixed(1)},${cy.toFixed(1)} ${cx.toFixed(1)},${cy.toFixed(1)}`;
+  }
+  return path;
+}
+
+// A few cars on the lane line: they crawl on a jammed road and move freely on a clear one.
+function cars(count, seconds) {
+  const lane = `M-20,${ROAD.height / 2} H${ROAD.width + 20}`;
+  return Array.from({ length: count }, (_, i) => {
+    const car = el('rect', { svg: true, class: 'car', x: -7, y: -3.5, width: 14, height: 7, rx: 3 });
+    car.append(el('animateMotion', { svg: true, dur: `${seconds}s`, begin: `${(-seconds * i) / count}s`, repeatCount: 'indefinite', path: lane }));
+    return car;
+  });
+}
+
+function lane({ kind, name, reads, peak, total, extra, traffic }) {
+  const svg = el('svg', { viewBox: `0 0 ${ROAD.width} ${ROAD.height}`, role: 'img', 'aria-label': `${name}: ${whole.format(total)} database reads in the hour` },
+    el('path', { svg: true, class: 'ribbon', d: ribbonPath(reads, peak) }),
+    el('path', { svg: true, class: 'paint', d: `M0,${ROAD.height / 2} H${ROAD.width}` }),
+    ...cars(traffic.count, traffic.seconds));
+  const label = el('div', { class: 'lane-label' }, el('b', {}, name), el('span', {}, `${short.format(total)} reads`), extra ? el('span', {}, extra) : null);
+  return el('div', { class: `lane ${kind}` }, label, svg);
+}
+
+function roadSection(data) {
+  const before = data.rushBefore.map((m) => m.reads);
+  const now = data.rushNow.map((m) => m.reads);
+  const peak = Math.max(...before, ...now, 1);
+  const totalBefore = data.totals.readsBefore;
+  const totalNow = data.totals.readsNow;
+  const changed = data.totals.merged > 0;
+  const roads = el('div', { class: 'roads' },
+    lane({ kind: 'before', name: changed ? 'Before' : 'Right now', reads: before, peak, total: totalBefore, traffic: { count: 9, seconds: 46 } }),
+    changed ? lane({ kind: 'now', name: 'Now', reads: now, peak, total: totalNow, extra: `${drop(totalBefore, totalNow)}% less`, traffic: { count: 4, seconds: 9 } }) : null);
+  addProbe(roads, before, changed ? now : null);
+  const ticks = ['0', '15', '30', '45', '60'].map((t) => el('li', {}, t));
+  ticks[0].textContent = 'minute 0';
+  return el('section', { class: 'rush', 'aria-labelledby': 'rush-title' },
+    el('div', { class: 'rush-head' },
+      el('h2', { id: 'rush-title' }, changed ? 'The same busy hour, before and now' : 'The busy hour, as the crew found it'),
+      el('p', { class: 'hint' }, 'Thicker road, more database reads in that minute')),
+    roads,
+    el('div', { class: 'axis' }, el('span', {}), el('ol', {}, ...ticks)),
+    numbersTable(before, changed ? now : null));
+}
+
+// Point at a minute to read its numbers.
+function addProbe(roads, before, now) {
+  const out = el('output', {});
+  const probe = el('div', { class: 'probe' }, out);
+  roads.append(probe);
+  const show = (event) => {
+    const svg = roads.querySelector('svg').getBoundingClientRect();
+    const box = roads.getBoundingClientRect();
+    const share = Math.min(1, Math.max(0, (event.clientX - svg.left) / svg.width));
+    const minute = Math.round(share * (before.length - 1));
+    probe.style.left = `${svg.left - box.left + (minute / (before.length - 1)) * svg.width}px`;
+    probe.classList.add('on');
+    probe.classList.toggle('flip', share > 0.6);
+    out.replaceChildren(el('b', {}, `Minute ${minute}`),
+      el('span', {}, el('i', { class: 'k-before' }), `${whole.format(before[minute])} reads`),
+      now ? el('br') : null,
+      now ? el('span', {}, el('i', { class: 'k-now' }), `${whole.format(now[minute])} reads`) : null);
+  };
+  roads.addEventListener('pointermove', show);
+  roads.addEventListener('pointerdown', show);
+  roads.addEventListener('pointerleave', () => probe.classList.remove('on'));
+}
+
+// The same picture as numbers, for anyone who cannot use the drawing.
+function numbersTable(before, now) {
+  const head = el('tr', {}, el('th', {}, 'Minute'), el('th', {}, 'Reads before'), now ? el('th', {}, 'Reads now') : null);
+  const rows = before.map((reads, minute) => el('tr', {}, el('td', {}, String(minute)), el('td', {}, whole.format(reads)), now ? el('td', {}, whole.format(now[minute])) : null));
+  return el('table', { class: 'sr' }, el('caption', {}, 'Database reads in each minute of the busy hour'), el('thead', {}, head), el('tbody', {}, ...rows));
+}
+
+// ---- the lists --------------------------------------------------------------------------------
+
+function meter(fix) {
+  const top = Math.max(fix.readsBefore, fix.readsAfter, 1);
+  const bar = (kind, value) => [
+    el('dt', { class: kind }, el('i', { style: `--w:${(value / top) * 100}%` }), el('span', { class: 'sr' }, kind === 'was' ? 'Before' : 'Now')),
+    el('dd', {}, whole.format(value), ' ', el('small', {}, 'reads')),
+  ];
+  const caption = el('figcaption', {}, el('b', {}, `${drop(fix.readsBefore, fix.readsAfter)}%`), 'fewer database reads');
+  return el('figure', { class: 'meter' }, caption, el('dl', {}, ...bar('was', fix.readsBefore), ...bar('is', fix.readsAfter)));
+}
+
+function fixRow(fix) {
+  const proof = el('ul', { class: 'proof' }, el('li', {}, 'Every answer the same'), el('li', {}, 'SonarQube passed'));
+  return el('li', { class: 'row' },
+    el('div', {}, el('h3', {}, fix.page), el('p', { class: 'what' }, firstSentence(fix.what)), proof),
+    meter(fix),
+    link(fix.prUrl, `Pull request ${fix.pr}`));
+}
+
+const goneRow = (item) => el('li', { class: 'row' },
+  el('div', {}, el('h3', {}, item.page), el('p', { class: 'what why' }, item.reason)),
+  link(item.prUrl, item.pr ? `Closed pull request ${item.pr}` : 'See the try'));
+
+const needsRow = (item) => el('li', { class: 'row' },
+  el('div', {}, el('h3', {}, item.page), el('p', { class: 'what' }, item.what)),
+  link(item.prUrl, 'Open pull request'));
+
+const link = (href, text) => (href ? el('a', { class: 'act', href }, text) : null);
+const firstSentence = (text = '') => (text.match(/^.*?[.!?](?=\s|$)/) || [text])[0];
+
+function block({ kind, title, items, row, empty }) {
+  if (!items.length && !empty) return null;
+  const body = items.length ? el('ul', { class: 'rows' }, ...items.map(row)) : el('p', { class: 'empty' }, empty);
+  return el('section', { class: `block ${kind}` },
+    el('h2', {}, title, items.length ? el('span', { class: 'count' }, String(items.length)) : null),
+    body);
+}
+
+function logBlock(lines) {
+  const row = (line) => {
+    const plug = ['start', 'resume', 'error', 'finish'].includes(line.step);
+    return el('li', { class: plug ? 'plug' : null }, el('time', { datetime: line.at }, clock(line.at)), el('b', {}, line.step), el('span', {}, line.text));
+  };
+  return el('details', { class: 'log' }, el('summary', {}, 'The night, line by line'), el('ol', {}, ...lines.map(row)));
+}
+
+// ---- the page ---------------------------------------------------------------------------------
+
+function headline(data) {
+  const { merged, thrownAway, needsYou } = data.totals;
+  const parts = [];
+  if (merged) parts.push(`${plural(merged, 'page', 'pages')} fixed.`);
+  if (thrownAway) parts.push(`${whole.format(thrownAway)} thrown away.`);
+  if (needsYou) parts.push(`${whole.format(needsYou)} ${needsYou === 1 ? 'needs' : 'need'} you.`);
+  if (parts.length) return parts.join(' ');
+  return data.state === 'running' ? 'The crew is on its first page.' : 'Nothing was merged last night.';
+}
+
+function stateLine(data) {
+  const running = data.state === 'running';
+  const hour = data.hours.length;
+  document.getElementById('state').classList.toggle('running', running);
+  const what = running ? `Working, hour ${hour || 1}` : `Finished ${clock(data.updatedAt)}`;
+  document.getElementById('state-text').textContent = `${what}, updated ${clock(data.updatedAt)}`;
+}
+
+function render(data) {
+  stateLine(data);
+  const night = el('section', { class: 'night' }, el('h1', {}, headline(data)), el('p', {}, data.summary));
+  const road = data.rushBefore.length ? roadSection(data) : null;
+  const needs = block({ kind: 'needs', title: 'Needs you', items: data.needsYou, row: needsRow });
+  const fixed = block({ kind: 'fixed', title: 'Fixed', items: data.fixes, row: fixRow, empty: 'No fix has been merged yet.' });
+  const gone = block({ kind: 'gone', title: 'Thrown away', items: data.thrownAway, row: goneRow });
+  const kids = [night, needs, road, fixed, gone, logBlock(data.log)].filter(Boolean);
+  document.getElementById('main').replaceChildren(...kids);
+}
+
+function renderMissing() {
+  document.getElementById('state-text').textContent = 'No night on record yet';
+  document.getElementById('headline').textContent = "The crew hasn't clocked in yet.";
+  document.getElementById('note').textContent = 'Start it with "node crew/src/night.mjs --hours 6" and this page fills in by itself.';
+}
+
+async function load() {
+  let data = null;
+  try {
+    const answer = await fetch(`${DATA_URL}?t=${Date.now()}`, { cache: 'no-store' });
+    data = answer.ok ? await answer.json() : null;
+  } catch {
+    data = null;
+  }
+  const open = document.querySelector('details.log')?.open;
+  if (data) render(data); else renderMissing();
+  if (open) document.querySelector('details.log').open = true;
+  if (!data || data.state === 'running') setTimeout(load, 30000);
+}
+
+load();
+</script>
+</body>
+</html>

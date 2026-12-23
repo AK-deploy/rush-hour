@@ -43,7 +43,7 @@ export const cfg = {
   ghUser: process.env.RUSH_GH_USER ?? 'officialasishkumar',
   sonarHost: process.env.RUSH_SONAR_HOST ?? 'https://sonarcloud.io',
   sonarProject: process.env.RUSH_SONAR_PROJECT ?? 'AK-deploy_rush-hour',
-  gateWaitMinutes: 12,
+  gateWaitMinutes: Number(process.env.RUSH_GATE_WAIT_MINUTES ?? 12),
 
   // who thinks: Tirion writes every change, a small local model does the Omega agents' reading
   tirionBin: process.env.RUSH_TIRION_BIN ?? 'tirion',

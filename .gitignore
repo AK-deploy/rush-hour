@@ -7,3 +7,5 @@ runs/state/
 .*.log
 .body.json
 .DS_Store
+docs/data.sample.json
+docs/phone.sample.html
