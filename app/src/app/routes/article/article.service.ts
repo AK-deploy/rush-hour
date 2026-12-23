@@ -110,47 +110,46 @@ export const getArticles = async (query: any, id?: number) => {
   };
 };
 
-export const getFeed = async (offset: number, limit: number, id: number) => {
-  const articlesCount = await prisma.article.count({
-    where: {
-      author: {
-        followedBy: { some: { id: id } },
+// The mapper only reads favoritedBy ids (flag and count) and whether the reader follows the author.
+const buildFeedInclude = (id: number) => ({
+  tagList: {
+    select: {
+      name: true,
+    },
+  },
+  author: {
+    select: {
+      username: true,
+      bio: true,
+      image: true,
+      followedBy: {
+        where: { id },
+        select: { id: true },
       },
     },
-  });
+  },
+  favoritedBy: {
+    select: { id: true },
+  },
+});
+
+export const getFeed = async (offset: number, limit: number, id: number) => {
+  const where = {
+    author: {
+      followedBy: { some: { id: id } },
+    },
+  };
+
+  const articlesCount = await prisma.article.count({ where });
 
   const articles = await prisma.article.findMany({
-    where: {
-      author: {
-        followedBy: { some: { id: id } },
-      },
-    },
+    where,
     orderBy: {
       createdAt: 'desc',
     },
     skip: offset || 0,
     take: limit || 10,
-    include: {
-      tagList: {
-        select: {
-          name: true,
-        },
-      },
-      author: {
-        select: {
-          username: true,
-          bio: true,
-          image: true,
-          followedBy: true,
-        },
-      },
-      favoritedBy: true,
-      _count: {
-        select: {
-          favoritedBy: true,
-        },
-      },
-    },
+    include: buildFeedInclude(id),
   });
 
   return {

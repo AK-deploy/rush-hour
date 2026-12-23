@@ -2,10 +2,59 @@ import prismaMock from '../prisma-mock';
 import {
   deleteComment,
   favoriteArticle,
+  getFeed,
   unfavoriteArticle,
 } from '../../app/routes/article/article.service';
 
 describe('ArticleService', () => {
+  describe('getFeed', () => {
+    const feedArticle = {
+      slug: 'a',
+      title: 'A',
+      description: 'd',
+      body: 'b',
+      createdAt: new Date(0),
+      updatedAt: new Date(0),
+      tagList: [{ name: 't' }],
+      favoritedBy: [{ id: 7 }, { id: 9 }],
+      author: { username: 'u', bio: null, image: null, followedBy: [{ id: 7 }] },
+    };
+
+    test('should not request the favoritedBy count aggregate', async () => {
+      // @ts-ignore
+      prismaMock.article.count.mockResolvedValue(1);
+      // @ts-ignore
+      prismaMock.article.findMany.mockResolvedValue([feedArticle]);
+
+      await getFeed(0, 10, 7);
+
+      const args: any = prismaMock.article.findMany.mock.calls[0][0];
+      expect(args.include._count).toBeUndefined();
+      expect(args.include.favoritedBy).toEqual({ select: { id: true } });
+      expect(args.include.author.select.followedBy).toEqual({
+        where: { id: 7 },
+        select: { id: true },
+      });
+    });
+
+    test('should keep the response shape', async () => {
+      // @ts-ignore
+      prismaMock.article.count.mockResolvedValue(1);
+      // @ts-ignore
+      prismaMock.article.findMany.mockResolvedValue([feedArticle]);
+
+      const result = await getFeed(0, 10, 7);
+
+      expect(result.articlesCount).toBe(1);
+      expect(result.articles[0]).toMatchObject({
+        tagList: ['t'],
+        favorited: true,
+        favoritesCount: 2,
+        author: { username: 'u', following: true },
+      });
+    });
+  });
+
   describe('deleteComment', () => {
     test('should throw an error ', () => {
       // Given
