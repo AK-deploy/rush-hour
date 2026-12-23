@@ -114,3 +114,8 @@
 2026-12-24 00:26:29  replay    Hour 7: 300 requests, 6,848,147 reads, 3,232,215 records
 2026-12-24 00:26:29  find      Hour 7: nothing left worth fixing
 2026-12-24 00:26:29  report    Hour 7: report written
+2026-12-24 00:26:56  rest      Hour 7 has nothing left to fix; resting until the next hour
+2026-12-24 00:44:11  hour      Hour 8 begins (seed 8)
+2026-12-24 00:46:08  replay    Hour 8: 300 requests, 6,382,554 reads, 2,576,825 records
+2026-12-24 00:46:08  find      Hour 8: nothing left worth fixing
+2026-12-24 00:46:08  report    Hour 8: report written
