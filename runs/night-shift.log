@@ -1,0 +1,10 @@
+2026-12-23 21:09:00  start     The night starts (pid 74970), running for 6 hours
+2026-12-23 21:09:00  hour      Hour 1 begins (seed 1)
+2026-12-23 21:11:37  replay    Hour 1: 300 requests, 6,406,663 reads, 2,561,473 records
+2026-12-23 21:11:55  find      Tag page: 48,545 reads a visit. It has the highest database reads cost per visit among all available pages.
+2026-12-23 21:12:45  fix       Tag page: try 1 (first): Tirion stopped early, measuring what it changed
+2026-12-23 21:12:45  check     Tag page: Tirion changed no files.
+2026-12-23 21:14:45  fix       Tag page: try 2 (retry): Tirion finished in 116s
+2026-12-23 21:16:43  check     Tag page: 2,184,543 reads -> 2,110,531, all 300 answers the same
+2026-12-23 21:16:43  decide    Tag page: thrown away, Tag page reads went from 2184543 to 2110531 (3% less), not enough.
+2026-12-23 21:16:43  report    Tag page: report written
