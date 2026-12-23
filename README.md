@@ -16,7 +16,26 @@ was started at 8:10 pm on the last evening, 23 December 2026, so that is not pos
 here pretends otherwise. The log in `runs/` has the real start time and every line the crew wrote.
 The run was left going past the deadline; the part after 11:59 pm does not count and is not claimed.
 
-<!-- RUN-FACTS -->
+## What happened on 23 December 2026
+
+Times are India time. Every number is in the logs named.
+
+| When | What | Where to check |
+|---|---|---|
+| 20:24 to 20:36 | Tirion wrote the crew in three sessions at the same time: 1,897 lines and 165 tests. | [`runs/build/`](runs/build) |
+| 20:39 | First trial. Tirion's fix was fine, but its session ended as "incomplete" and the crew never measured it. Tirion fixed the crew. | [`runs/trials/trial-1.log`](runs/trials/trial-1.log) |
+| 20:47 to 21:06 | Second trial. The crew picked the tag page (48,545 database reads for one visit). Tirion's first try kept all 300 answers but saved only 3%, so the crew sent it back. The second try went from 2,184,543 reads to 1,079,812 with all 300 answers the same. The crew opened a pull request and waited for SonarQube. | [`runs/trials/trial-2.log`](runs/trials/trial-2.log) |
+| 21:01:49 | Pull-the-plug test, inside that trial: `kill -9` in the middle of a check. Started again at 21:01:52, and at 21:01:55 the crew logged "carrying on from step check". | [`runs/trials/trial-2-plug-test.txt`](runs/trials/trial-2-plug-test.txt) |
+| 21:09:00 | The night run starts, asked to run for six hours. | [`runs/night-shift.log`](runs/night-shift.log) |
+
+Testing the parts and the two trials turned up six problems in the crew, and one thing the report
+was missing. Tirion handled each from a written prompt, most in under a minute; the prompts and
+results are in `runs/build/` (d to j).
+
+**SonarQube Cloud was not connected to this repository when the night run started.** So the crew's
+pull requests get no verdict, nothing is merged, and the report lists every finished fix under
+"Needs you" with what it would save. The crew checks again every two minutes; once SonarQube
+answers, a passing fix is merged without anyone asking.
 
 ## How it works
 
@@ -41,7 +60,20 @@ Every stop is a step in an Omega workflow, and Omega saves a checkpoint after ea
 is written so that running it twice is safe: it looks before it acts (is the worktree there, is
 there a pull request for this branch already, is it merged).
 
-<!-- PLUG-FACTS -->
+The test on 23 December, from the crew's own log:
+
+```text
+21:00:22  find      Article list: 29,512 reads a visit.
+21:01:13  fix       Article list: try 1 (first): Tirion finished in 48s
+21:01:49            kill -9 63001        (the crew was replaying the hour against Tirion's change)
+21:01:52            started again
+21:01:55  start     The night starts (pid 70505), running for 0.6 hours
+21:01:55  resume    Hour 1: carrying on from step check
+21:03:29  check     Article list: 2,656,103 reads -> 2,293,928, all 300 answers the same
+```
+
+The replay, the pick and Tirion's fix were not run again. Only the step the crew was in when it
+died, the check, started over.
 
 To try it yourself while the crew is running: `bash crew/plug-test.sh`. It waits until the crew is
 in the middle of checking a fix, kills it with `kill -9`, and starts it again three seconds later.
