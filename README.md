@@ -29,6 +29,7 @@ Times are India time. Every number is in the logs named.
 | 21:09:00 | The night run starts, asked to run for six hours. | [`runs/night-shift.log`](runs/night-shift.log) |
 | 21:16 | Night run, tag page: thrown away. One Tirion session died with a provider error ("Claude Code stopped before it answered") and the other try saved only 3%. | same log |
 | 21:26 | Night run, article list: 2,657,743 reads down to 1,397,258, all 300 answers the same. Pull request #2 is open and waiting for SonarQube. | same log, [pull request 2](https://github.com/AK-deploy/rush-hour/pull/2) |
+| 21:39 | Night run, your feed: 499,422 reads down to 63,097, all 300 answers the same. Pull request #3 is open and waiting for SonarQube. | same log, [pull request 3](https://github.com/AK-deploy/rush-hour/pull/3) |
 
 What came after that is on the [morning report](https://ak-deploy.github.io/rush-hour/), which the crew
 updates by itself after every page.
