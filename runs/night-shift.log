@@ -44,3 +44,11 @@
 2026-12-23 22:05:06  gate      Comments: SonarQube says no-answer
 2026-12-23 22:05:07  decide    Comments: waiting for you, SonarQube gave no answer in 4 minutes, so the pull request stays open.
 2026-12-23 22:05:07  report    Comments: report written
+2026-12-23 22:08:10  replay    Hour 1: 300 requests, 6,405,025 reads, 2,561,472 records
+2026-12-23 22:08:12  find      Liked articles: 5,407 reads a visit. It is the page that costs the most database reads per visit.
+2026-12-23 22:09:16  fix       Liked articles: try 1 (first): Tirion finished in 62s
+2026-12-23 22:11:23  check     Liked articles: 59,479 reads -> 29,933, all 300 answers the same
+2026-12-23 22:11:30  propose   Liked articles: pull request #5
+2026-12-23 22:15:37  gate      Liked articles: SonarQube says no-answer
+2026-12-23 22:15:37  decide    Liked articles: waiting for you, SonarQube gave no answer in 4 minutes, so the pull request stays open.
+2026-12-23 22:15:37  report    Liked articles: report written
