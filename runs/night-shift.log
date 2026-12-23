@@ -8,3 +8,13 @@
 2026-12-23 21:16:43  check     Tag page: 2,184,543 reads -> 2,110,531, all 300 answers the same
 2026-12-23 21:16:43  decide    Tag page: thrown away, Tag page reads went from 2184543 to 2110531 (3% less), not enough.
 2026-12-23 21:16:43  report    Tag page: report written
+2026-12-23 21:19:41  replay    Hour 1: 300 requests, 6,405,349 reads, 2,561,474 records
+2026-12-23 21:19:48  find      Article list: 29,531 reads a visit. It currently costs the most database reads for a single visit.
+2026-12-23 21:20:53  fix       Article list: try 1 (first): Tirion finished in 62s
+2026-12-23 21:23:34  check     Article list: 2,657,743 reads -> 2,288,680, all 300 answers the same
+2026-12-23 21:25:09  fix       Article list: try 2 (retry): Tirion finished in 92s
+2026-12-23 21:26:42  check     Article list: 2,657,743 reads -> 1,397,258, all 300 answers the same
+2026-12-23 21:26:49  propose   Article list: pull request #2
+2026-12-23 21:30:54  gate      Article list: SonarQube says no-answer
+2026-12-23 21:30:54  decide    Article list: waiting for you, SonarQube gave no answer in 4 minutes, so the pull request stays open.
+2026-12-23 21:30:54  report    Article list: report written

@@ -1,14 +1,14 @@
 {
   "startedAt": "2026-12-23T15:39:00.862Z",
-  "updatedAt": "2026-12-23T15:46:43.369Z",
+  "updatedAt": "2026-12-23T16:00:54.890Z",
   "state": "running",
-  "summary": "None of the fixes were merged and there is nothing waiting for you. The Tag page change was thrown away as reads went from 2184543 to 2110531 (3% less).",
+  "summary": "Zero fixes were merged, and the Tag page was thrown away after reads went from 2184543 to 2110531 (3% less). The Article list pull request is waiting for you because SonarQube gave no answer in 4 minutes.",
   "hours": [
     {
       "hour": 1,
       "seed": 1,
       "startedAt": "2026-12-23T15:39:00.870Z",
-      "pagesChecked": 1
+      "pagesChecked": 2
     }
   ],
   "rushBefore": [
@@ -300,7 +300,7 @@
     },
     {
       "minute": 11,
-      "reads": 86878
+      "reads": 87206
     },
     {
       "minute": 12,
@@ -324,7 +324,7 @@
     },
     {
       "minute": 17,
-      "reads": 138451
+      "reads": 138779
     },
     {
       "minute": 18,
@@ -336,19 +336,19 @@
     },
     {
       "minute": 20,
-      "reads": 141842
+      "reads": 141514
     },
     {
       "minute": 21,
-      "reads": 322098
+      "reads": 322426
     },
     {
       "minute": 22,
-      "reads": 81984
+      "reads": 81986
     },
     {
       "minute": 23,
-      "reads": 187636
+      "reads": 187964
     },
     {
       "minute": 24,
@@ -360,7 +360,7 @@
     },
     {
       "minute": 26,
-      "reads": 403400
+      "reads": 404056
     },
     {
       "minute": 27,
@@ -384,7 +384,7 @@
     },
     {
       "minute": 32,
-      "reads": 225741
+      "reads": 226069
     },
     {
       "minute": 33,
@@ -392,11 +392,11 @@
     },
     {
       "minute": 34,
-      "reads": 334852
+      "reads": 334524
     },
     {
       "minute": 35,
-      "reads": 186917
+      "reads": 185933
     },
     {
       "minute": 36,
@@ -404,15 +404,15 @@
     },
     {
       "minute": 37,
-      "reads": 231912
+      "reads": 231256
     },
     {
       "minute": 38,
-      "reads": 111122
+      "reads": 111118
     },
     {
       "minute": 39,
-      "reads": 265057
+      "reads": 264401
     },
     {
       "minute": 40,
@@ -420,11 +420,11 @@
     },
     {
       "minute": 41,
-      "reads": 153430
+      "reads": 153102
     },
     {
       "minute": 42,
-      "reads": 61691
+      "reads": 61363
     },
     {
       "minute": 43,
@@ -497,12 +497,12 @@
   ],
   "totals": {
     "readsBefore": 6406663,
-    "readsNow": 6406663,
+    "readsNow": 6405349,
     "recordsBefore": 2561473,
-    "recordsNow": 2561473,
+    "recordsNow": 2561474,
     "merged": 0,
     "thrownAway": 1,
-    "needsYou": 0
+    "needsYou": 1
   },
   "fixes": [],
   "thrownAway": [
@@ -518,7 +518,20 @@
       "at": "2026-12-23T15:46:43.359Z"
     }
   ],
-  "needsYou": [],
+  "needsYou": [
+    {
+      "page": "Article list",
+      "what": "SonarQube gave no answer in 4 minutes, so the pull request stays open.",
+      "pr": 2,
+      "prUrl": "https://github.com/AK-deploy/rush-hour/pull/2",
+      "readsBefore": 2657743,
+      "readsAfter": 1397258,
+      "recordsBefore": 1756062,
+      "recordsAfter": 391902,
+      "sameAnswers": true,
+      "at": "2026-12-23T16:00:54.839Z"
+    }
+  ],
   "log": [
     {
       "at": "2026-12-23T15:39:00.862Z",
@@ -569,6 +582,56 @@
       "at": "2026-12-23T15:46:43.366Z",
       "step": "report",
       "text": "Tag page: report written"
+    },
+    {
+      "at": "2026-12-23T15:49:41.755Z",
+      "step": "replay",
+      "text": "Hour 1: 300 requests, 6,405,349 reads, 2,561,474 records"
+    },
+    {
+      "at": "2026-12-23T15:49:48.160Z",
+      "step": "find",
+      "text": "Article list: 29,531 reads a visit. It currently costs the most database reads for a single visit."
+    },
+    {
+      "at": "2026-12-23T15:50:53.895Z",
+      "step": "fix",
+      "text": "Article list: try 1 (first): Tirion finished in 62s"
+    },
+    {
+      "at": "2026-12-23T15:53:34.484Z",
+      "step": "check",
+      "text": "Article list: 2,657,743 reads -> 2,288,680, all 300 answers the same"
+    },
+    {
+      "at": "2026-12-23T15:55:09.304Z",
+      "step": "fix",
+      "text": "Article list: try 2 (retry): Tirion finished in 92s"
+    },
+    {
+      "at": "2026-12-23T15:56:42.952Z",
+      "step": "check",
+      "text": "Article list: 2,657,743 reads -> 1,397,258, all 300 answers the same"
+    },
+    {
+      "at": "2026-12-23T15:56:49.682Z",
+      "step": "propose",
+      "text": "Article list: pull request #2"
+    },
+    {
+      "at": "2026-12-23T16:00:54.674Z",
+      "step": "gate",
+      "text": "Article list: SonarQube says no-answer"
+    },
+    {
+      "at": "2026-12-23T16:00:54.839Z",
+      "step": "decide",
+      "text": "Article list: waiting for you, SonarQube gave no answer in 4 minutes, so the pull request stays open."
+    },
+    {
+      "at": "2026-12-23T16:00:54.876Z",
+      "step": "report",
+      "text": "Article list: report written"
     }
   ]
 }
