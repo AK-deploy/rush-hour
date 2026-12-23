@@ -1,4 +1,5 @@
 import slugify from 'slugify';
+import { Prisma } from '@prisma/client';
 import prisma from '../../../prisma/prisma-client';
 import HttpException from '../../models/http-exception.model';
 import profileMapper from '../profile/profile.utils';
@@ -66,19 +67,43 @@ const buildFindAllQuery = (query: any, id: number | undefined) => {
   return queries;
 };
 
-// The mapper only reads ids from these relations, so select just the id and
-// skip the relation count (it forced a join over every user).
-export const articleListInclude = {
+// Only the reader's own like/follow row is needed to answer favorited and
+// following, so filter the relations to that reader (none when signed out).
+export const articleListInclude = (id?: number) => ({
   tagList: { select: { name: true } },
   author: {
     select: {
       username: true,
       bio: true,
       image: true,
-      followedBy: { select: { id: true } },
+      ...(id ? { followedBy: { where: { id }, select: { id: true } } } : {}),
     },
   },
-  favoritedBy: { select: { id: true } },
+  ...(id ? { favoritedBy: { where: { id }, select: { id: true } } } : {}),
+});
+
+// Likes per article, counted on the join table's index instead of loading users.
+const countFavorites = async (articleIds: number[]) => {
+  const counts = new Map<number, number>();
+  if (articleIds.length === 0) return counts;
+  const rows = await prisma.$queryRaw<{ id: number; total: bigint }[]>(
+    Prisma.sql`SELECT "A" AS id, COUNT(*) AS total FROM "_UserFavorites" WHERE "A" IN (${Prisma.join(
+      articleIds,
+    )}) GROUP BY "A"`,
+  );
+  (rows || []).forEach((row) => counts.set(Number(row.id), Number(row.total)));
+  return counts;
+};
+
+const mapArticleList = async (articles: any[], id?: number) => {
+  const counts = await countFavorites(articles.map((article) => article.id));
+  return articles.map((article) =>
+    articleMapper(
+      { ...article, favoritedBy: article.favoritedBy || [] },
+      id,
+      counts.get(article.id) || 0,
+    ),
+  );
 };
 
 export const getArticles = async (query: any, id?: number) => {
@@ -96,11 +121,11 @@ export const getArticles = async (query: any, id?: number) => {
     },
     skip: Number(query.offset) || 0,
     take: Number(query.limit) || 10,
-    include: articleListInclude,
+    include: articleListInclude(id),
   });
 
   return {
-    articles: articles.map((article: any) => articleMapper(article, id)),
+    articles: await mapArticleList(articles, id),
     articlesCount,
   };
 };
@@ -125,11 +150,11 @@ export const getFeed = async (offset: number, limit: number, id: number) => {
     },
     skip: offset || 0,
     take: limit || 10,
-    include: articleListInclude,
+    include: articleListInclude(id),
   });
 
   return {
-    articles: articles.map((article: any) => articleMapper(article, id)),
+    articles: await mapArticleList(articles, id),
     articlesCount,
   };
 };
