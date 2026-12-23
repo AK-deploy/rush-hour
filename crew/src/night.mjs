@@ -220,7 +220,7 @@ export async function runNight({ hours = DEFAULT_HOURS, seed = 1 } = {}, deps = 
   if (!(await resumePending(env, state))) await recheckWaiting(env, state);
   let why = await whyStop(env, state);
   while (why === null) {
-    const input = { hour: state.hour, seed: state.seed, settled: settledPages(state) };
+    const input = { hour: state.hour, seed: state.seed, settled: settledPages(state), startedAt: state.startedAt };
     await afterPage(env, state, await guarded(env, { input }));
     why = await whyStop(env, state);
   }

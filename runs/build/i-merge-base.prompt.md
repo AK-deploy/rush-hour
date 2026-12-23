@@ -1,0 +1,4 @@
+A real run found a bug in crew/src/github.mjs. `changedFiles` compares the worktree with the tip of `origin/main`. While the crew was in the middle of a page, somebody pushed an unrelated commit to `main` (a README and a page change). `origin/main` moved, the comparison then listed those files too, and the crew threw away a good fix with "Tirion changed files outside src/".
+
+Fix it in crew/src/github.mjs and crew/test/github.test.mjs only: `changedFiles` must list only what the branch itself changed since it left `main`, committed or not. Compare against the merge base (`git merge-base HEAD origin/main`, or the three-dot form), never against the moving tip. Keep the exports and shapes in crew/CONTRACT.md.
+Same working rules: no command over 60 seconds, no servers, no git commits or pushes (reading with git is fine), fakes only in tests, small functions, do not touch files under runs/. Run `cd crew && node --test` until every test passes. Answer in three lines.

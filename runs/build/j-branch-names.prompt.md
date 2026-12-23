@@ -1,0 +1,4 @@
+A second night would collide with the first. Branch names are `rush/h<hour>-<page-slug>`, so two nights both use `rush/h1-tag-page`, and `openPr` (which returns an existing pull request for a branch, open or closed) would hand the second night the first night's closed pull request.
+
+Fix it in crew/src/workflow.mjs and crew/src/night.mjs and their tests only: put the night's start in the branch name, `rush/<MMDD-HHmm>/h<hour>-<page-slug>`, where `<MMDD-HHmm>` is the local time of the night's `startedAt` from night.json. A crew that is killed and resumed keeps the same `startedAt`, so it keeps using the same names. The workflow input already carries hour, seed and settled; add what you need to it.
+Same working rules: no command over 60 seconds, no servers, no git, fakes only in tests, small functions, do not touch files under runs/. Run `cd crew && node --test` until every test passes. Answer in three lines.

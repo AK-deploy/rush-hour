@@ -128,7 +128,9 @@ const lines = (text) => text.split('\n').filter((line) => line !== '');
 
 export async function changedFiles({ cwd }, deps = {}) {
   const ctx = context(deps);
-  const tracked = await git(ctx, ['-c', 'core.quotepath=off', 'diff', '--name-only', 'origin/main'], cwd);
+  // The tip of origin/main moves while the crew works; only the point where the branch left it is fixed.
+  const base = await git(ctx, ['merge-base', 'HEAD', 'origin/main'], cwd);
+  const tracked = await git(ctx, ['-c', 'core.quotepath=off', 'diff', '--name-only', base], cwd);
   const untracked = await git(ctx, ['-c', 'core.quotepath=off', 'ls-files', '--others', '--exclude-standard'], cwd);
   return [...new Set([...lines(tracked), ...lines(untracked)])].sort();
 }

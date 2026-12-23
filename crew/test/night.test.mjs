@@ -61,11 +61,11 @@ test('the night goes page by page, rests when nothing is left, and starts the ne
   const state = await runNight({ hours: 1, seed: 7 }, w.deps);
 
   assert.deepEqual(w.inputs.slice(0, 3).map((a) => a.input), [
-    { hour: 1, seed: 7, settled: [] },
-    { hour: 1, seed: 7, settled: ['Article list'] },
-    { hour: 1, seed: 7, settled: ['Article list', 'Tag page'] },
+    { hour: 1, seed: 7, settled: [], startedAt: START },
+    { hour: 1, seed: 7, settled: ['Article list'], startedAt: START },
+    { hour: 1, seed: 7, settled: ['Article list', 'Tag page'], startedAt: START },
   ]);
-  assert.deepEqual(w.inputs[3].input, { hour: 2, seed: 8, settled: [] });
+  assert.deepEqual(w.inputs[3].input, { hour: 2, seed: 8, settled: [], startedAt: START });
   assert.deepEqual(steps(w.events).slice(0, 5), ['start', 'hour', 'rest', 'hour', 'rest']);
   assert.equal(steps(w.events).at(-1), 'finish');
   assert.equal(state.finished, undefined);
@@ -315,7 +315,7 @@ test('a killed night carries on: it resumes the unfinished page at the step it w
   assert.match(w.events[1].text, /Hour 2: carrying on from step check/);
   assert.equal(w.events[1].data.step, 'check');
   assert.equal(w.inputs[0].resume.workflowRunId, 'run-1');
-  assert.deepEqual(w.inputs[1].input, { hour: 2, seed: 8, settled: ['Tags', 'Article list'] });
+  assert.deepEqual(w.inputs[1].input, { hour: 2, seed: 8, settled: ['Tags', 'Article list'], startedAt: START - 30 * MINUTE });
   const next = w.events.find((e) => e.step === 'hour');
   assert.deepEqual([next.hour, next.data.seed], [3, 9]);
 });
@@ -355,7 +355,7 @@ test('a night that was finished starts fresh, and nothing to resume starts with 
   const w = world({ runPage: () => nothingLeft });
   w.deps.readCheckpoint = async () => null;
   await runNight({ hours: 1, seed: 3 }, w.deps);
-  assert.deepEqual(w.inputs[0].input, { hour: 1, seed: 3, settled: [] });
+  assert.deepEqual(w.inputs[0].input, { hour: 1, seed: 3, settled: [], startedAt: START });
   assert.equal(w.events[0].data.resumed, false);
   assert.equal(w.events[1].step, 'hour');
 });

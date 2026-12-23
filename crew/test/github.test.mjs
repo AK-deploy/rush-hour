@@ -116,11 +116,16 @@ test('commitAll reports nothing to commit', async () => {
 
 test('changedFiles joins committed, edited and new files without repeats', async () => {
   const { calls, deps } = await setup({
+    'git merge-base HEAD origin/main': 'base123\n',
     'git -c core.quotepath=off diff': 'app/src/b.ts\napp/src/a.ts\n',
     'git -c core.quotepath=off ls-files': 'app/src/a.ts\napp/src/new.ts\n',
   });
   assert.deepEqual(await changedFiles({ cwd: '/w' }, deps), ['app/src/a.ts', 'app/src/b.ts', 'app/src/new.ts']);
-  assert.ok(calls[0].args.includes('origin/main'));
+  // Against the merge base, never the moving tip of origin/main.
+  assert.deepEqual(calls[0].args, ['merge-base', 'HEAD', 'origin/main']);
+  const diff = lineStarts(calls, 'git -c core.quotepath=off diff')[0];
+  assert.equal(diff.args.at(-1), 'base123');
+  assert.ok(!diff.args.includes('origin/main'));
 });
 
 test('changedFiles is empty when nothing differs', async () => {

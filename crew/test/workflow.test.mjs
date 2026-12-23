@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import { cfg } from '../src/config.mjs';
 import { pickPage } from '../src/agents.mjs';
 import {
+  branchName,
   buildPageWorkflow,
   buildTools,
   checkpointPath,
@@ -14,6 +15,7 @@ import {
   gateBrief,
   decisionLine,
   loadDeps,
+  nightStamp,
   pageWorkflow,
   recheckPr,
   settledData,
@@ -22,7 +24,9 @@ import {
   runPage,
 } from '../src/workflow.mjs';
 
-const INPUT = { hour: 1, seed: 1, settled: [] };
+// Local time on purpose: the branch name shows the night's start as the person saw it.
+const NIGHT_START = new Date(2026, 11, 23, 21, 4).getTime();
+const INPUT = { hour: 1, seed: 1, settled: [], startedAt: NIGHT_START };
 
 const pageRow = (page, readsPerVisit) => ({
   page,
@@ -162,7 +166,7 @@ test('the candidate is built from the worktree on its own port and database', as
   await run(deps);
   assert.equal(asked[0].cwd, '/wt/app');
   assert.equal(asked[0].resume, undefined);
-  assert.equal(asked[0].name, 'rush-h1-article-list-try1');
+  assert.equal(asked[0].name, 'rush-1223-2104-h1-article-list-try1');
   assert.deepEqual(seen.map((s) => s.port ?? 'migrate'), [cfg.basePort, 'migrate', cfg.candidatePort, 'migrate']);
   assert.match(seen[2].databaseUrl, new RegExp(`/${cfg.candidateDb}$`));
   assert.equal(seen[1].migrate.appDir, '/wt/app');
@@ -212,7 +216,7 @@ test('a try that is not faster goes back to Tirion in the same session with the 
   assert.equal(asked.length, 2);
   assert.equal(asked[1].resume, 'sess-1');
   assert.match(asked[1].prompt, /reads only fell 10%/);
-  assert.equal(asked[1].name, 'rush-h1-article-list-try2');
+  assert.equal(asked[1].name, 'rush-1223-2104-h1-article-list-try2');
   assert.equal(count(calls, 'cloneDatabase'), 2);
   assert.equal(count(calls, 'openPr'), 1);
 });
@@ -475,7 +479,18 @@ test('a waiting page keeps its decision in the context for the night to look at 
   assert.equal(ctx.outcome, 'needs-you');
   assert.equal(ctx.decision.change, 'Added an index.');
   assert.equal(ctx.pr.number, 7);
-  assert.equal(ctx.branch, 'rush/h1-article-list');
+  assert.equal(ctx.branch, 'rush/1223-2104/h1-article-list');
+});
+
+test('the branch carries the night\'s start, so a second night never meets the first one\'s pull request', async () => {
+  await freshState();
+  const branches = [];
+  const { deps } = fakes({ makeWorktree: async ({ branch }) => { branches.push(branch); return { dir: '/wt', appDir: '/wt/app' }; } });
+  await run(deps);
+  await runPage({ input: { ...INPUT, startedAt: new Date(2026, 11, 24, 1, 5).getTime() }, deps });
+  assert.deepEqual([...new Set(branches)], ['rush/1223-2104/h1-article-list', 'rush/1224-0105/h1-article-list']);
+  assert.equal(nightStamp(new Date(2027, 0, 2, 9, 7).getTime()), '0102-0907');
+  assert.equal(branchName({ hour: 3 }, 'Tag page'), 'rush/h3-tag-page');
 });
 
 const ITEM = {

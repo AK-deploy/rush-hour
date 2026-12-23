@@ -135,6 +135,20 @@ async function askFinder(pages, settled, deps) {
   }
 }
 
+const two = (n) => String(n).padStart(2, '0');
+
+// Local time of the night's start, MMDD-HHmm. A killed and resumed night keeps its startedAt, so it keeps its names.
+export function nightStamp(startedAt) {
+  const d = new Date(startedAt);
+  return `${two(d.getMonth() + 1)}${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}`;
+}
+
+// Two nights must never share a branch: openPr would hand the second one the first one's closed pull request.
+export function branchName({ hour, startedAt }, page) {
+  const night = startedAt === undefined ? 'rush' : `rush/${nightStamp(startedAt)}`;
+  return `${night}/h${hour}-${slug(page)}`;
+}
+
 export async function findStep(ctx, deps) {
   const before = await readBefore();
   if (deps.pickPage(before.pages, ctx.settled, null) === null) {
@@ -146,7 +160,7 @@ export async function findStep(ctx, deps) {
   const pageRow = before.pages.find((row) => row.page === page);
   const example = before.requests.find((request) => request.page === page)?.path ?? null;
   await note(deps, { ...ctx, page }, 'find', `${page}: ${num(pageRow.readsPerVisit)} reads a visit. ${why}`, { why });
-  return { ...ctx, page, pageRow, example, branch: `rush/h${ctx.hour}-${slug(page)}` };
+  return { ...ctx, page, pageRow, example, branch: branchName(ctx, page) };
 }
 
 function fixKind(ctx) {
@@ -506,7 +520,7 @@ function contextOf(run) {
   return step ? step.output.content : null;
 }
 
-// Start the page for `input` ({ hour, seed, settled }), or carry on from a saved `resume` file's checkpoint.
+// Start the page for `input` ({ hour, seed, settled, startedAt }), or carry on from a saved `resume` file's checkpoint.
 export async function runPage({ input, resume, deps, onEvent } = {}) {
   const real = deps ?? (await loadDeps());
   const save = checkpointSaver();
