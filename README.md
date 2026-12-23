@@ -80,6 +80,11 @@ The test on 23 December, from the crew's own log:
 The replay, the pick and Tirion's fix were not run again. Only the step the crew was in when it
 died, the check, started over.
 
+A crew that dies with nobody around also needs something to start it again. `crew/supervise.sh`
+is that watchdog: once a minute it looks for the crew's process and starts it again if it is gone.
+It was started beside the night run at 21:41 on 23 December, 32 minutes in, and does nothing while
+the crew is alive.
+
 To try it yourself while the crew is running: `bash crew/plug-test.sh`. It waits until the crew is
 in the middle of checking a fix, kills it with `kill -9`, and starts it again three seconds later.
 
