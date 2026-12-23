@@ -449,7 +449,7 @@ export const getCommentsByArticle = async (slug: string, id?: number) => {
               username: true,
               bio: true,
               image: true,
-              followedBy: true,
+              followedBy: { select: { id: true } },
             },
           },
         },

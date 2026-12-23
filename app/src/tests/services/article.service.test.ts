@@ -1,6 +1,7 @@
 import prismaMock from '../prisma-mock';
 import {
   deleteComment,
+  getCommentsByArticle,
   favoriteArticle,
   unfavoriteArticle,
 } from '../../app/routes/article/article.service';
@@ -18,6 +19,45 @@ describe('ArticleService', () => {
 
       // Then
       expect(deleteComment(id, idUser)).rejects.toThrowError();
+    });
+  });
+
+  describe('getCommentsByArticle', () => {
+    const mockedArticle = {
+      comments: [
+        {
+          id: 1,
+          body: 'hello',
+          author: {
+            username: 'a',
+            bio: null,
+            image: null,
+            followedBy: [{ id: 7 }],
+          },
+        },
+      ],
+    };
+
+    test('should only load follower ids and map following', async () => {
+      // @ts-ignore
+      prismaMock.article.findUnique.mockResolvedValue(mockedArticle);
+
+      const result: any = await getCommentsByArticle('slug', 7);
+
+      expect(result[0].author).toEqual({ username: 'a', bio: null, image: null, following: true });
+      const args: any = prismaMock.article.findUnique.mock.calls[0][0];
+      expect(args.include.comments.select.author.select.followedBy).toEqual({
+        select: { id: true },
+      });
+    });
+
+    test('should report not following for signed-out readers', async () => {
+      // @ts-ignore
+      prismaMock.article.findUnique.mockResolvedValue(mockedArticle);
+
+      const result: any = await getCommentsByArticle('slug');
+
+      expect(result[0].author.following).toBe(false);
     });
   });
 
